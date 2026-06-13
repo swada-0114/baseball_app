@@ -131,6 +131,21 @@ export default function Home() {
     },
   ];
 
+  const premiumActions = [
+    {
+      label: "スコアブック",
+      badge: "Team Pro",
+      text: "試合記録、打席結果、投手成績、場面別成績を選手管理へ連動",
+      onClick: () => navigate("/more"),
+    },
+    {
+      label: "AIコーチング",
+      badge: "AI Coach",
+      text: "練習内容と試合結果の相関から、選手ごとの変化と課題を言語化",
+      onClick: () => navigate("/more"),
+    },
+  ];
+
   function handleTouchEnd(x: number) {
     if (touchStartX === null) return;
     const diff = touchStartX - x;
@@ -240,6 +255,18 @@ export default function Home() {
                         <div className="feature-title">{action.label}</div>
                         <p className="feature-text">{action.text}</p>
                       </div>
+                    </button>
+                  ))}
+                </div>
+                <div className="premium-action-grid">
+                  {premiumActions.map((action) => (
+                    <button className="premium-action-card" key={action.label} onClick={action.onClick}>
+                      <div>
+                        <span className="premium-badge">{action.badge}</span>
+                        <h2>{action.label}</h2>
+                        <p>{action.text}</p>
+                      </div>
+                      <strong>設計中</strong>
                     </button>
                   ))}
                 </div>
