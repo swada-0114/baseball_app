@@ -147,13 +147,19 @@ export default function Home() {
     {
       label: "詳細スコアブック",
       badge: "Team Pro",
-      text: "打席結果、投手成績、場面別成績を選手管理へ連動",
+      text: "打席結果・投手成績・場面別成績を連動",
       onClick: () => navigate("/more"),
     },
     {
       label: "AIコーチング",
       badge: "AI Coach",
-      text: "練習内容と試合結果の相関から、選手ごとの変化と課題を言語化",
+      text: "練習と試合の相関から課題を言語化",
+      onClick: () => navigate("/more"),
+    },
+    {
+      label: "広告管理",
+      badge: "Starter",
+      text: "チーム単位で広告を非表示に変更",
       onClick: () => navigate("/more"),
     },
   ];
@@ -177,11 +183,12 @@ export default function Home() {
     <main className="app-shell compact-home">
       <div className="page">
         <header className="topbar home-topbar">
-          <div className="brand">
-            <div className="brand-mark">B</div>
+          <div className="brand home-brand">
+            <div className="brand-mark">DM</div>
             <div>
-              <p className="eyebrow">BASEBALL OPERATIONS</p>
-              <h1 className="title">運営ダッシュボード</h1>
+              <p className="eyebrow">DUGOUT MANAGER</p>
+              <h1 className="title">南高校ベースボールクラブ</h1>
+              <p className="home-user">Shoeiさん / Manager</p>
             </div>
           </div>
           <button className="settings-button" onClick={() => navigate("/more")} aria-label="設定">
@@ -192,7 +199,7 @@ export default function Home() {
         {error && <div className="empty">API取得エラー: {error}</div>}
 
         <nav className="home-tabs" aria-label="ホーム画面の切り替え">
-          {["今日", "機能", "Pro"].map((label, index) => (
+          {["Today", "Tools", "Pro"].map((label, index) => (
             <button
               key={label}
               className={`home-tab ${activePage === index ? "active" : ""}`}
@@ -210,7 +217,7 @@ export default function Home() {
         >
           <div className="home-pages" style={{ transform: `translateX(-${activePage * 100}%)` }}>
             <div className="home-page">
-              <div className="home-page-inner">
+              <div className="home-page-inner today-page-inner">
                 <button
                   className="today-hero-card"
                   onClick={() => todayMenu && navigate(`/menus/${todayMenu.id}`)}
@@ -264,7 +271,7 @@ export default function Home() {
             </div>
 
             <div className="home-page">
-              <div className="home-page-inner">
+              <div className="home-page-inner tools-page-inner">
                 <div className="feature-page-grid">
                   {featureActions.map((action) => (
                     <button className="feature-square-card" key={action.label} onClick={action.onClick}>
@@ -288,7 +295,7 @@ export default function Home() {
             </div>
 
             <div className="home-page">
-              <div className="home-page-inner">
+              <div className="home-page-inner pro-page-inner">
                 <div className="premium-action-grid">
                   {premiumActions.map((action) => (
                     <button className="premium-action-card" key={action.label} onClick={action.onClick}>
