@@ -675,7 +675,7 @@ button {
 .home-tabs {
   width: min(360px, 100%);
   display: grid;
-  grid-template-columns: repeat(2, 1fr);
+  grid-template-columns: repeat(3, 1fr);
   gap: 4px;
   margin: 0 auto 14px;
   padding: 4px;
@@ -845,6 +845,50 @@ button {
   box-shadow: 0 16px 38px rgba(31, 45, 61, 0.1);
   text-align: left;
   cursor: pointer;
+}
+
+.scorebook-basic-card {
+  min-height: 118px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 16px;
+  border: 1px solid #dfe5ec;
+  border-radius: 8px;
+  color: #172033;
+  background:
+    linear-gradient(135deg, rgba(255, 255, 255, 0.96), rgba(232, 246, 239, 0.9)),
+    #ffffff;
+  box-shadow: 0 14px 35px rgba(31, 45, 61, 0.08);
+  text-align: left;
+  cursor: pointer;
+}
+
+.scorebook-basic-card h2 {
+  margin: 8px 0 6px;
+  font-size: 20px;
+  line-height: 1.15;
+  letter-spacing: 0;
+}
+
+.scorebook-basic-card p {
+  margin: 0;
+  color: #596579;
+  font-size: 13px;
+  line-height: 1.55;
+}
+
+.scorebook-basic-card strong {
+  min-width: 76px;
+  min-height: 34px;
+  display: grid;
+  place-items: center;
+  border-radius: 8px;
+  color: #ffffff;
+  background: #176b4d;
+  font-size: 12px;
+  white-space: nowrap;
 }
 
 .premium-action-card h2 {
@@ -1127,8 +1171,13 @@ button {
   }
 
   .feature-square-card {
-    min-height: 118px;
+    min-height: 104px;
     padding: 12px;
+  }
+
+  .scorebook-basic-card {
+    min-height: 108px;
+    padding: 14px;
   }
 
   .premium-action-grid {

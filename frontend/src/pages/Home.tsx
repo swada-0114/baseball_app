@@ -94,6 +94,18 @@ export default function Home() {
 
   const featureActions: HomeAction[] = [
     {
+      label: "試合記録",
+      icon: "G",
+      text: "試合結果を入力",
+      onClick: () => navigate("/more"),
+    },
+    {
+      label: "スコアブック",
+      icon: "B",
+      text: "簡易記録は無料",
+      onClick: () => navigate("/more"),
+    },
+    {
       label: "練習量分析",
       icon: "A",
       text: "週次推移・ランキング",
@@ -114,7 +126,7 @@ export default function Home() {
     {
       label: "ランキング",
       icon: "R",
-      text: "チーム内の練習量比較",
+      text: "練習量のチーム内比較",
       onClick: () => navigate("/more"),
     },
     {
@@ -133,9 +145,9 @@ export default function Home() {
 
   const premiumActions = [
     {
-      label: "スコアブック",
+      label: "詳細スコアブック",
       badge: "Team Pro",
-      text: "試合記録、打席結果、投手成績、場面別成績を選手管理へ連動",
+      text: "打席結果、投手成績、場面別成績を選手管理へ連動",
       onClick: () => navigate("/more"),
     },
     {
@@ -148,7 +160,7 @@ export default function Home() {
 
   const pricingPlans = [
     { name: "Starter", badge: "広告削除", text: "チーム単位で広告を非表示" },
-    { name: "Team Pro", badge: "試合活用", text: "スコアブック・個人成績・CSV/PDF" },
+    { name: "Team Pro", badge: "試合活用", text: "詳細スコアブック・個人成績" },
     { name: "AI Coach", badge: "分析強化", text: "相関分析・個別フィードバック" },
   ];
 
@@ -156,7 +168,7 @@ export default function Home() {
     if (touchStartX === null) return;
     const diff = touchStartX - x;
     if (Math.abs(diff) > 48) {
-      setActivePage((current) => (diff > 0 ? Math.min(1, current + 1) : Math.max(0, current - 1)));
+      setActivePage((current) => (diff > 0 ? Math.min(2, current + 1) : Math.max(0, current - 1)));
     }
     setTouchStartX(null);
   }
@@ -180,7 +192,7 @@ export default function Home() {
         {error && <div className="empty">API取得エラー: {error}</div>}
 
         <nav className="home-tabs" aria-label="ホーム画面の切り替え">
-          {["今日", "機能"].map((label, index) => (
+          {["今日", "機能", "Pro"].map((label, index) => (
             <button
               key={label}
               className={`home-tab ${activePage === index ? "active" : ""}`}
@@ -264,6 +276,19 @@ export default function Home() {
                     </button>
                   ))}
                 </div>
+                <button className="scorebook-basic-card" onClick={() => navigate("/more")}>
+                  <div>
+                    <span className="premium-badge">Free</span>
+                    <h2>簡易スコアブックから始める</h2>
+                    <p>試合結果を残し、選手管理とつなげる入口。詳細分析はProで拡張できます。</p>
+                  </div>
+                  <strong>試合記録</strong>
+                </button>
+              </div>
+            </div>
+
+            <div className="home-page">
+              <div className="home-page-inner">
                 <div className="premium-action-grid">
                   {premiumActions.map((action) => (
                     <button className="premium-action-card" key={action.label} onClick={action.onClick}>
@@ -276,35 +301,35 @@ export default function Home() {
                     </button>
                   ))}
                 </div>
+
+                <section className="pricing-promo" aria-label="料金モデル">
+                  <div>
+                    <p className="eyebrow">SUBSCRIPTION MODEL</p>
+                    <h2>チーム単位サブスク</h2>
+                    <p>
+                      人数レンジ制で料金を管理。期間が長いほど割引し、Starter以上で広告を非表示にできます。
+                    </p>
+                  </div>
+                  <div className="pricing-plan-grid">
+                    {pricingPlans.map((plan) => (
+                      <button className="pricing-plan-card" key={plan.name} onClick={() => navigate("/more")}>
+                        <span>{plan.badge}</span>
+                        <strong>{plan.name}</strong>
+                        <small>{plan.text}</small>
+                      </button>
+                    ))}
+                  </div>
+                </section>
               </div>
             </div>
           </div>
         </section>
 
         <div className="page-dots" aria-hidden="true">
-          {[0, 1].map((index) => (
+          {[0, 1, 2].map((index) => (
             <span key={index} className={`page-dot ${activePage === index ? "active" : ""}`} />
           ))}
         </div>
-
-        <section className="pricing-promo" aria-label="料金モデル">
-          <div>
-            <p className="eyebrow">SUBSCRIPTION MODEL</p>
-            <h2>チーム単位サブスク</h2>
-            <p>
-              人数レンジ制で料金を管理。期間が長いほど割引し、Starter以上で広告を非表示にできます。
-            </p>
-          </div>
-          <div className="pricing-plan-grid">
-            {pricingPlans.map((plan) => (
-              <button className="pricing-plan-card" key={plan.name} onClick={() => navigate("/more")}>
-                <span>{plan.badge}</span>
-                <strong>{plan.name}</strong>
-                <small>{plan.text}</small>
-              </button>
-            ))}
-          </div>
-        </section>
       </div>
 
       <aside className="ad-banner" aria-label="広告枠">
