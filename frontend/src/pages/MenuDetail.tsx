@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
+import { apiUrl } from "../api";
 
 type Row = {
   id: string;
@@ -32,7 +33,7 @@ export default function MenuDetailPage() {
   useEffect(() => {
     if (!menuId) return;
 
-    fetch(`http://localhost:3001/menus/${menuId}?t=${Date.now()}`, { cache: "no-store" })
+    fetch(apiUrl(`/menus/${menuId}?t=${Date.now()}`), { cache: "no-store" })
       .then(async (r) => {
         if (!r.ok) throw new Error(`HTTP ${r.status}`);
         return await r.json();
@@ -85,7 +86,7 @@ export default function MenuDetailPage() {
 
     setDeleting(true);
     try {
-      const res = await fetch(`http://localhost:3001/menus/${data.id}`, { method: "DELETE" });
+      const res = await fetch(apiUrl(`/menus/${data.id}`), { method: "DELETE" });
       if (!res.ok) throw new Error(`DELETE HTTP ${res.status}`);
       navigate("/");
     } catch (e) {

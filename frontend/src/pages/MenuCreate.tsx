@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
+import { apiUrl } from "../api";
 
 type MenuRowInput = {
   id?: string;
@@ -51,7 +52,7 @@ export default function MenuCreate() {
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    fetch("http://localhost:3001/templates")
+    fetch(apiUrl("/templates"))
       .then(async (res) => {
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
         return await res.json();
@@ -63,7 +64,7 @@ export default function MenuCreate() {
   useEffect(() => {
     if (!menuId) return;
 
-    fetch(`http://localhost:3001/menus/${menuId}?t=${Date.now()}`, { cache: "no-store" })
+    fetch(apiUrl(`/menus/${menuId}?t=${Date.now()}`), { cache: "no-store" })
       .then(async (res) => {
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
         return await res.json();
@@ -116,7 +117,7 @@ export default function MenuCreate() {
       return null;
     }
 
-    const res = await fetch("http://localhost:3001/templates", {
+    const res = await fetch(apiUrl("/templates"), {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
@@ -156,7 +157,7 @@ export default function MenuCreate() {
     setStatus(null);
 
     try {
-      const endpoint = isEdit ? `http://localhost:3001/menus/${menuId}` : "http://localhost:3001/menus";
+      const endpoint = isEdit ? apiUrl(`/menus/${menuId}`) : apiUrl("/menus");
       const res = await fetch(endpoint, {
         method: isEdit ? "PUT" : "POST",
         headers: { "Content-Type": "application/json" },

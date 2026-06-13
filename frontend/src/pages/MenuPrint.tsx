@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { useParams } from "react-router-dom";
 import "./MenuPrint.css";
+import { apiUrl } from "../api";
 
 type PracticeRow = {
   id: string;
@@ -27,7 +28,7 @@ export default function MenuPrint() {
 
   useEffect(() => {
     if (!menuId) return;
-    fetch(`http://localhost:3001/menus/${menuId}`)
+    fetch(apiUrl(`/menus/${menuId}`))
       .then((r) => {
         if (!r.ok) throw new Error(`HTTP ${r.status}`);
         return r.json();

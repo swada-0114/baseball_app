@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { useLocation, useNavigate, useParams } from "react-router-dom";
 import type { Session, TableColumn } from "../session/types";
+import { apiUrl } from "../api";
 
 type RowLite = {
   id: string;
@@ -100,13 +101,13 @@ export default function RowSessionDetail() {
         setLoading(true);
         setError(null);
 
-        const menuRes = await fetch(`http://localhost:3001/menus/${currentMenuId}?t=${Date.now()}`, { cache: "no-store" });
+        const menuRes = await fetch(apiUrl(`/menus/${currentMenuId}?t=${Date.now()}`), { cache: "no-store" });
         if (!menuRes.ok) throw new Error(`menu HTTP ${menuRes.status}`);
         const menuJson: MenuLite = await menuRes.json();
         const found = menuJson.rows.find((r) => String(r.id) === String(currentRowId));
         if (!found) throw new Error("対象の練習行が見つかりません。");
 
-        const sessionRes = await fetch(`http://localhost:3001/sessions?rowId=${encodeURIComponent(currentRowId)}&t=${Date.now()}`, {
+        const sessionRes = await fetch(apiUrl(`/sessions?rowId=${encodeURIComponent(currentRowId)}&t=${Date.now()}`), {
           cache: "no-store",
         });
         if (!sessionRes.ok) throw new Error(`sessions HTTP ${sessionRes.status}`);
@@ -176,7 +177,7 @@ export default function RowSessionDetail() {
 
     try {
       const payload = { ...session, rowId, updatedAt: new Date().toISOString() };
-      const putRes = await fetch(`http://localhost:3001/sessions/${session.id}`, {
+      const putRes = await fetch(apiUrl(`/sessions/${session.id}`), {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(payload),
@@ -191,7 +192,7 @@ export default function RowSessionDetail() {
       if (putRes.status !== 404) throw new Error(`sessions PUT HTTP ${putRes.status}`);
 
       const { id: _unused, ...postBody } = payload;
-      const postRes = await fetch("http://localhost:3001/sessions", {
+      const postRes = await fetch(apiUrl("/sessions"), {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(postBody),
@@ -212,7 +213,7 @@ export default function RowSessionDetail() {
 
     setSaving(true);
     try {
-      const res = await fetch(`http://localhost:3001/sessions/${session.id}`, { method: "DELETE" });
+      const res = await fetch(apiUrl(`/sessions/${session.id}`), { method: "DELETE" });
       if (!res.ok) throw new Error(`sessions DELETE HTTP ${res.status}`);
       setSession(buildBlankSession(rowId));
       setStatus("実施記録を削除しました。");
