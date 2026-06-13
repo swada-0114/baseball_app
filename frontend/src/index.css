@@ -468,6 +468,10 @@ button {
   margin-bottom: 14px;
 }
 
+.compact-home {
+  padding-bottom: 86px;
+}
+
 .today-layout {
   display: grid;
   grid-template-columns: minmax(0, 1fr) 340px;
@@ -901,9 +905,124 @@ button {
   background: #123b2a;
 }
 
+.pricing-promo {
+  display: grid;
+  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+  gap: 14px;
+  align-items: stretch;
+  margin-top: 18px;
+  padding: 18px;
+  border: 1px solid #dfe5ec;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.94);
+  box-shadow: 0 14px 35px rgba(31, 45, 61, 0.08);
+}
+
+.pricing-promo h2 {
+  margin: 0 0 8px;
+  font-size: 22px;
+  letter-spacing: 0;
+}
+
+.pricing-promo p {
+  margin: 0;
+  color: #596579;
+  font-size: 13px;
+  line-height: 1.65;
+}
+
+.pricing-plan-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.pricing-plan-card {
+  min-height: 112px;
+  display: grid;
+  align-content: space-between;
+  gap: 7px;
+  padding: 12px;
+  border: 1px solid #dfe5ec;
+  border-radius: 8px;
+  color: #172033;
+  background: #f8fafc;
+  text-align: left;
+  cursor: pointer;
+}
+
+.pricing-plan-card span {
+  width: fit-content;
+  min-height: 24px;
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 8px;
+  border-radius: 999px;
+  color: #0d5e43;
+  background: #e8f6ef;
+  font-size: 11px;
+  font-weight: 900;
+}
+
+.pricing-plan-card strong {
+  font-size: 17px;
+}
+
+.pricing-plan-card small {
+  color: #667085;
+  font-size: 12px;
+  line-height: 1.45;
+}
+
+.ad-banner {
+  position: fixed;
+  z-index: 15;
+  left: 50%;
+  bottom: 12px;
+  width: min(680px, calc(100% - 28px));
+  min-height: 50px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 10px 14px;
+  border: 1px solid #cbd5df;
+  border-radius: 8px;
+  color: #172033;
+  background: rgba(255, 255, 255, 0.96);
+  box-shadow: 0 16px 44px rgba(23, 32, 51, 0.18);
+  transform: translateX(-50%);
+}
+
+.ad-banner span {
+  min-width: 36px;
+  min-height: 26px;
+  display: grid;
+  place-items: center;
+  border-radius: 6px;
+  color: #ffffff;
+  background: #172033;
+  font-size: 11px;
+  font-weight: 900;
+}
+
+.ad-banner strong {
+  font-size: 13px;
+  white-space: nowrap;
+}
+
+.ad-banner small {
+  color: #667085;
+  font-size: 12px;
+}
+
 @media (max-width: 780px) {
   .app-shell {
     padding: 14px;
+  }
+
+  .compact-home {
+    padding-bottom: 92px;
   }
 
   .topbar {
@@ -1019,6 +1138,32 @@ button {
   .premium-action-card {
     min-height: 128px;
     padding: 14px;
+  }
+
+  .pricing-promo {
+    grid-template-columns: 1fr;
+    padding: 14px;
+  }
+
+  .pricing-plan-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .pricing-plan-card {
+    min-height: 86px;
+  }
+
+  .ad-banner {
+    justify-content: flex-start;
+    min-height: 56px;
+    bottom: 10px;
+    gap: 8px;
+  }
+
+  .ad-banner strong,
+  .ad-banner small {
+    white-space: normal;
+    line-height: 1.35;
   }
 
   .feature-text {

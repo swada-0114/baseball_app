@@ -146,6 +146,12 @@ export default function Home() {
     },
   ];
 
+  const pricingPlans = [
+    { name: "Starter", badge: "広告削除", text: "チーム単位で広告を非表示" },
+    { name: "Team Pro", badge: "試合活用", text: "スコアブック・個人成績・CSV/PDF" },
+    { name: "AI Coach", badge: "分析強化", text: "相関分析・個別フィードバック" },
+  ];
+
   function handleTouchEnd(x: number) {
     if (touchStartX === null) return;
     const diff = touchStartX - x;
@@ -280,7 +286,32 @@ export default function Home() {
             <span key={index} className={`page-dot ${activePage === index ? "active" : ""}`} />
           ))}
         </div>
+
+        <section className="pricing-promo" aria-label="料金モデル">
+          <div>
+            <p className="eyebrow">SUBSCRIPTION MODEL</p>
+            <h2>チーム単位サブスク</h2>
+            <p>
+              人数レンジ制で料金を管理。期間が長いほど割引し、Starter以上で広告を非表示にできます。
+            </p>
+          </div>
+          <div className="pricing-plan-grid">
+            {pricingPlans.map((plan) => (
+              <button className="pricing-plan-card" key={plan.name} onClick={() => navigate("/more")}>
+                <span>{plan.badge}</span>
+                <strong>{plan.name}</strong>
+                <small>{plan.text}</small>
+              </button>
+            ))}
+          </div>
+        </section>
       </div>
+
+      <aside className="ad-banner" aria-label="広告枠">
+        <span>AD</span>
+        <strong>Freeプラン広告枠</strong>
+        <small>Starterプランでチーム全員の広告を非表示</small>
+      </aside>
     </main>
   );
 }
