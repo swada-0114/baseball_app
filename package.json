@@ -1,0 +1,15 @@
+{
+  "name": "baseball-suite",
+  "private": true,
+  "workspaces": [
+    "frontend",
+    "backend"
+  ],
+  "scripts": {
+    "dev:win": "start \"backend\" cmd /c \"npm run dev -w backend\" && start \"frontend\" cmd /c \"npm run dev -w frontend\""
+  },
+  "dependencies": {
+    "@prisma/client": "^7.2.0",
+    "prisma": "^7.2.0"
+  }
+}

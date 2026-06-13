@@ -1,0 +1,68 @@
+datasource db {
+  provider = "sqlite"
+}
+
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+model Menu {
+  id            String @id
+  teamId        String
+  title         String
+  date          String
+  location      String
+  bookmarkLabel String
+  comment       String
+
+  rows          MenuRow[]
+}
+
+model MenuRow {
+  id         String @id
+  menuId     String
+  startTime  String
+  menuItemId String
+  menuName   String
+  note       String
+
+  menu       Menu        @relation(fields: [menuId], references: [id], onDelete: Cascade)
+  session    RowSession?
+}
+
+model RowSession {
+  id        String   @id
+  rowId     String   @unique
+  memo      String   @default("")
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  row       MenuRow  @relation(fields: [rowId], references: [id], onDelete: Cascade)
+}
+
+model MenuTemplate {
+  id            String @id
+  teamId        String
+  name          String
+  title         String
+  location      String
+  bookmarkLabel String
+  comment       String
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  rows          MenuTemplateRow[]
+}
+
+model MenuTemplateRow {
+  id         String @id
+  templateId String
+  startTime  String
+  menuItemId String
+  menuName   String
+  note       String
+  order      Int
+
+  template   MenuTemplate @relation(fields: [templateId], references: [id], onDelete: Cascade)
+}
