@@ -1258,7 +1258,8 @@ button {
   }
 
   .scorebook-basic-card {
-    min-height: 82px;
+    min-height: 98px;
+    align-items: center;
     padding: 10px;
   }
 
@@ -1269,7 +1270,12 @@ button {
 
   .scorebook-basic-card p {
     font-size: 12px;
-    line-height: 1.4;
+    line-height: 1.35;
+  }
+
+  .scorebook-basic-card strong {
+    min-width: 68px;
+    min-height: 30px;
   }
 
   .premium-action-grid {

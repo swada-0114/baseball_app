@@ -187,8 +187,8 @@ export default function Home() {
             <div className="brand-mark">DM</div>
             <div>
               <p className="eyebrow">DUGOUT MANAGER</p>
-              <h1 className="title">南高校ベースボールクラブ</h1>
-              <p className="home-user">Shoeiさん / Manager</p>
+              <h1 className="title">ＤＭ大学硬式野球部</h1>
+              <p className="home-user">野球太郎さん / 選手</p>
             </div>
           </div>
           <button className="settings-button" onClick={() => navigate("/more")} aria-label="設定">
@@ -287,7 +287,7 @@ export default function Home() {
                   <div>
                     <span className="premium-badge">Free</span>
                     <h2>簡易スコアブックから始める</h2>
-                    <p>試合結果を残し、選手管理とつなげる入口。詳細分析はProで拡張できます。</p>
+                    <p>試合結果を残し、選手管理へ連動。詳細分析はProで拡張できます。</p>
                   </div>
                   <strong>試合記録</strong>
                 </button>
