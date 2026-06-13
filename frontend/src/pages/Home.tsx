@@ -94,6 +94,18 @@ export default function Home() {
 
   const featureActions: HomeAction[] = [
     {
+      label: "練習量分析",
+      icon: "A",
+      text: "週次推移・ランキング",
+      onClick: () => navigate("/more"),
+    },
+    {
+      label: "専門記録",
+      icon: "S",
+      text: "投手・打撃・守備",
+      onClick: () => navigate("/more"),
+    },
+    {
       label: "筋トレ記録",
       icon: "W",
       text: "重量・回数・種目",
@@ -102,12 +114,12 @@ export default function Home() {
     {
       label: "ランキング",
       icon: "R",
-      text: "練習量・チーム内比較",
+      text: "チーム内の練習量比較",
       onClick: () => navigate("/more"),
     },
     {
       label: "出欠管理",
-      icon: "A",
+      icon: "C",
       text: "参加状況の共有",
       onClick: () => navigate("/more"),
     },
@@ -116,18 +128,6 @@ export default function Home() {
       icon: "T",
       text: "よく使う練習を保存",
       onClick: () => navigate("/menus/new"),
-    },
-    {
-      label: "チーム設定",
-      icon: "S",
-      text: "テーマ・運用ルール",
-      onClick: () => navigate("/more"),
-    },
-    {
-      label: "その他",
-      icon: "G",
-      text: "共有・分析・PDF設定",
-      onClick: () => navigate("/more"),
     },
   ];
 

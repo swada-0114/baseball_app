@@ -2,16 +2,16 @@ import { useNavigate } from "react-router-dom";
 
 const groups = [
   {
-    title: "チーム運営",
-    items: ["チーム設定", "テーマカラー", "チームポリシー", "データ出力"],
+    title: "チーム管理",
+    items: ["チームを作成", "チームに参加", "メンバー招待", "チームから脱退"],
   },
   {
-    title: "分析",
-    items: ["練習量ランキング", "チーム別ランキング", "選手別レポート", "月次サマリー"],
+    title: "プラン・課金",
+    items: ["現在のプラン", "有料プランを見る", "請求情報", "利用上限"],
   },
   {
-    title: "専門記録",
-    items: ["筋トレ記録", "投手コンディション", "打撃ログ", "出欠管理"],
+    title: "運用設定",
+    items: ["テーマカラー", "チームポリシー", "権限設定", "データ出力"],
   },
 ];
 
@@ -27,8 +27,8 @@ export default function More() {
               戻る
             </button>
             <div>
-              <p className="eyebrow">MORE FEATURES</p>
-              <h1 className="title">その他の機能</h1>
+              <p className="eyebrow">SETTINGS</p>
+              <h1 className="title">設定・チーム管理</h1>
             </div>
           </div>
         </header>
