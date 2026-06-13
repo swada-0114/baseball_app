@@ -4,6 +4,15 @@
     sans-serif;
   color: #172033;
   background: #eef2f6;
+  --field-green: #0b4a36;
+  --field-green-2: #176b4d;
+  --field-cream: #f4efdf;
+  --card-white: #fffdf7;
+  --line-warm: #ded5bd;
+  --gold: #c89b3c;
+  --clay: #a7663f;
+  --ink-green: #163528;
+  --muted-warm: #6f776f;
   font-synthesis: none;
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
@@ -1065,6 +1074,146 @@ button {
 .ad-banner small {
   color: #667085;
   font-size: 12px;
+}
+
+.compact-home {
+  color: var(--ink-green);
+  background:
+    linear-gradient(180deg, rgba(255, 253, 247, 0.92), rgba(244, 239, 223, 0.98)),
+    var(--field-cream);
+}
+
+.compact-home .brand-mark {
+  color: #fffdf7;
+  background:
+    linear-gradient(135deg, var(--field-green), #073325),
+    var(--field-green);
+  border: 2px solid rgba(200, 155, 60, 0.72);
+  box-shadow: 0 10px 24px rgba(11, 74, 54, 0.22);
+}
+
+.compact-home .eyebrow {
+  color: var(--muted-warm);
+}
+
+.compact-home .home-user,
+.compact-home .feature-text,
+.compact-home .pricing-promo p,
+.compact-home .premium-action-card p,
+.compact-home .scorebook-basic-card p {
+  color: var(--muted-warm);
+}
+
+.compact-home .settings-button,
+.compact-home .home-tabs,
+.compact-home .today-hero-card,
+.compact-home .medium-action-card,
+.compact-home .feature-square-card,
+.compact-home .pricing-promo,
+.compact-home .pricing-plan-card {
+  border-color: var(--line-warm);
+  background: rgba(255, 253, 247, 0.95);
+  box-shadow: 0 14px 32px rgba(42, 55, 42, 0.09);
+}
+
+.compact-home .settings-button {
+  color: var(--field-green);
+}
+
+.compact-home .home-tab {
+  color: #53675b;
+}
+
+.compact-home .home-tab.active {
+  color: #fffdf7;
+  background: var(--field-green);
+}
+
+.compact-home .today-date,
+.compact-home .feature-icon {
+  color: var(--field-green);
+  background:
+    linear-gradient(135deg, #efe8d2, #fffdf7),
+    #efe8d2;
+}
+
+.compact-home .today-date {
+  border: 1px solid rgba(200, 155, 60, 0.28);
+}
+
+.compact-home .today-date span {
+  color: #667565;
+}
+
+.compact-home .large-action-card {
+  color: #fffdf7;
+  border-color: var(--field-green);
+  background:
+    linear-gradient(135deg, rgba(11, 74, 54, 0.98), rgba(23, 107, 77, 0.94)),
+    var(--field-green);
+}
+
+.compact-home .large-action-card strong {
+  color: var(--field-green);
+  background: #fffdf7;
+}
+
+.compact-home .tag {
+  color: #405048;
+  border-color: var(--line-warm);
+  background: #f8f4e8;
+}
+
+.compact-home .status-pill.done {
+  color: var(--field-green);
+  background: #e7f1e9;
+  border-color: #bfd8c7;
+}
+
+.compact-home .scorebook-basic-card {
+  border-color: var(--line-warm);
+  background:
+    linear-gradient(135deg, rgba(255, 253, 247, 0.98), rgba(231, 241, 233, 0.94)),
+    var(--card-white);
+}
+
+.compact-home .scorebook-basic-card strong,
+.compact-home .pricing-plan-card span {
+  color: #fffdf7;
+  background: var(--field-green-2);
+}
+
+.compact-home .premium-action-card {
+  border-color: rgba(200, 155, 60, 0.42);
+  background:
+    linear-gradient(135deg, rgba(255, 253, 247, 0.98), rgba(239, 232, 210, 0.96)),
+    var(--card-white);
+  box-shadow: 0 16px 34px rgba(42, 55, 42, 0.1);
+}
+
+.compact-home .premium-badge {
+  color: #173426;
+  background: var(--gold);
+}
+
+.compact-home .premium-action-card strong {
+  color: var(--field-green);
+  background: #e7f1e9;
+}
+
+.compact-home .pricing-plan-card {
+  background: #f8f4e8;
+}
+
+.compact-home .ad-banner {
+  color: var(--ink-green);
+  border-color: var(--line-warm);
+  background: rgba(255, 253, 247, 0.98);
+}
+
+.compact-home .ad-banner span {
+  color: #fffdf7;
+  background: var(--clay);
 }
 
 @media (max-width: 780px) {
