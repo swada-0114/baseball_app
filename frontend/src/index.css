@@ -1348,6 +1348,7 @@ button {
 
   .tools-page-inner {
     grid-template-rows: 1fr auto;
+    padding-bottom: 8px;
   }
 
   .pro-page-inner {
@@ -1407,7 +1408,7 @@ button {
   }
 
   .scorebook-basic-card {
-    min-height: 98px;
+    min-height: 94px;
     align-items: center;
     padding: 10px;
   }
