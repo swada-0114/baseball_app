@@ -780,6 +780,20 @@ button {
   font-size: 28px;
 }
 
+.today-hero-action {
+  width: fit-content;
+  display: inline-grid;
+  place-items: center;
+  min-height: 30px;
+  margin-top: 12px;
+  padding: 0 12px;
+  border-radius: 8px;
+  color: #ffffff;
+  background: #123b2a;
+  font-size: 12px;
+  font-weight: 900;
+}
+
 .large-action-card {
   min-height: 112px;
   display: flex;
@@ -1233,6 +1247,11 @@ button {
   border-color: #bfd8c7;
 }
 
+.compact-home .today-hero-action {
+  color: #fffdf7;
+  background: var(--field-green);
+}
+
 .compact-home .today-related-head {
   color: #617061;
 }
@@ -1558,11 +1577,11 @@ button {
   }
 
   .today-page-inner {
-    grid-template-rows: 1.35fr 1fr 2.2fr;
+    grid-template-rows: minmax(0, 1.35fr) minmax(0, 2.15fr);
   }
 
   .today-page-inner.has-related {
-    grid-template-rows: 1.2fr 0.82fr auto 2fr;
+    grid-template-rows: minmax(0, 1.18fr) auto minmax(0, 2fr);
   }
 
   .tools-page-inner {
@@ -1584,6 +1603,13 @@ button {
 
   .today-hero-main h2 {
     font-size: 21px;
+  }
+
+  .today-hero-action {
+    min-height: 26px;
+    margin-top: 8px;
+    padding: 0 10px;
+    font-size: 11px;
   }
 
   .large-action-card {

@@ -115,6 +115,7 @@ export default function Home() {
   const homeMenu = useMemo(() => pickHomeMenu(menus), [menus]);
   const todayMenu = homeMenu.menu;
   const relatedTodayMenus = homeMenu.relatedTodayMenus.slice(0, 3);
+  const relatedTodayCount = homeMenu.relatedTodayMenus.length;
   const playerLabelText = currentPlayer.labels.slice(1).join(" / ");
   const todayDate = todayMenu ? formatDate(todayMenu.date) : null;
   const todayLabel =
@@ -127,18 +128,6 @@ export default function Home() {
         : homeMenu.state === "past"
           ? "LAST PRACTICE"
           : "TODAY'S PRACTICE";
-  const boardTitle =
-    homeMenu.state === "today"
-      ? "あなたの今日のメニュー"
-      : homeMenu.state === "upcoming"
-        ? "次回のメニュー"
-        : homeMenu.state === "past"
-          ? "直近のメニュー"
-          : "今日のメニューを作成";
-  const boardText =
-    homeMenu.state === "empty"
-      ? "予定作成から練習表を登録"
-      : "練習表・実施状況・PDF共有";
   const statusLabel =
     homeMenu.state === "today"
       ? todayMenu && getMenuMatchScore(todayMenu) > 0
@@ -320,26 +309,15 @@ export default function Home() {
                       <span className="tag">{todayMenu?.bookmarkLabel ?? "対象未設定"}</span>
                       <span className={`status-pill ${homeMenu.state === "today" ? "done" : ""}`}>{statusLabel}</span>
                     </div>
+                    <span className="today-hero-action">{todayMenu ? "練習表を開く" : "予定を作成"}</span>
                   </div>
-                </button>
-
-                <button
-                  className="large-action-card"
-                  onClick={() => (todayMenu ? navigate(`/menus/${todayMenu.id}`) : navigate("/menus/new"))}
-                >
-                  <div>
-                    <p className="eyebrow">MENU BOARD</p>
-                    <h2>{boardTitle}</h2>
-                    <span>{boardText}</span>
-                  </div>
-                  <strong>{todayMenu ? "開く" : "作成"}</strong>
                 </button>
 
                 {relatedTodayMenus.length > 0 && (
                   <section className="today-related-card" aria-label="今日のチーム内予定">
                     <div className="today-related-head">
                       <span>今日のチーム内予定</span>
-                      <small>{homeMenu.todayMenus.length}件</small>
+                      <small>他{relatedTodayCount}件</small>
                     </div>
                     <div className="today-related-list">
                       {relatedTodayMenus.map((menu) => (
