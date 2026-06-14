@@ -24,6 +24,8 @@ type CreatedMenu = {
   title: string;
 };
 
+const targetLabelOptions = ["全体", "投手", "野手", "A班", "B班", "1年生", "2年生", "3年生", "4年生", "自主練"];
+
 const blankRows: MenuRowInput[] = [
   { startTime: "16:30", menuName: "集合・ウォームアップ", note: "体操、キャッチボール" },
   { startTime: "16:50", menuName: "守備連携", note: "内外野の連係確認" },
@@ -37,6 +39,17 @@ function getLocalDateString() {
   return `${d.getFullYear()}-${month}-${day}`;
 }
 
+function splitTargetLabels(value: string) {
+  return value
+    .split(/[、,／\/・\s]+/)
+    .map((label) => label.trim())
+    .filter(Boolean);
+}
+
+function joinTargetLabels(labels: string[]) {
+  return labels.length > 0 ? labels.join(" / ") : "全体";
+}
+
 export default function MenuCreate() {
   const navigate = useNavigate();
   const { menuId } = useParams();
@@ -45,7 +58,8 @@ export default function MenuCreate() {
   const [title, setTitle] = useState("");
   const [date, setDate] = useState(getLocalDateString());
   const [location, setLocation] = useState("");
-  const [bookmarkLabel, setBookmarkLabel] = useState("全体");
+  const [targetLabels, setTargetLabels] = useState<string[]>(["全体"]);
+  const [customTargetLabel, setCustomTargetLabel] = useState("");
   const [comment, setComment] = useState("");
   const [rows, setRows] = useState<MenuRowInput[]>(blankRows);
   const [templates, setTemplates] = useState<Template[]>([]);
@@ -80,7 +94,7 @@ export default function MenuCreate() {
         setTitle(menu.title);
         setDate(menu.date);
         setLocation(menu.location ?? "");
-        setBookmarkLabel(menu.bookmarkLabel ?? "全体");
+        setTargetLabels(splitTargetLabels(menu.bookmarkLabel ?? "全体"));
         setComment(menu.comment ?? "");
         setRows(
           menu.rows.map((row: any) => ({
@@ -95,6 +109,7 @@ export default function MenuCreate() {
   }, [menuId]);
 
   const validRows = useMemo(() => rows.filter((row) => row.startTime && row.menuName), [rows]);
+  const bookmarkLabel = useMemo(() => joinTargetLabels(targetLabels), [targetLabels]);
 
   function updateRow(index: number, patch: Partial<MenuRowInput>) {
     setRows((prev) => prev.map((row, i) => (i === index ? { ...row, ...patch } : row)));
@@ -108,10 +123,27 @@ export default function MenuCreate() {
     setRows((prev) => (prev.length <= 1 ? prev : prev.filter((_, i) => i !== index)));
   }
 
+  function toggleTargetLabel(label: string) {
+    setTargetLabels((prev) => {
+      if (label === "全体") return ["全体"];
+      const exists = prev.includes(label);
+      const base = prev.filter((item) => item !== "全体");
+      const next = exists ? base.filter((item) => item !== label) : [...base, label];
+      return next.length > 0 ? next : ["全体"];
+    });
+  }
+
+  function addCustomTargetLabel() {
+    const label = customTargetLabel.trim();
+    if (!label) return;
+    setTargetLabels((prev) => (prev.includes(label) ? prev : [...prev.filter((item) => item !== "全体"), label]));
+    setCustomTargetLabel("");
+  }
+
   function applyTemplate(template: Template) {
     setTitle((prev) => prev || template.title);
     setLocation(template.location);
-    setBookmarkLabel(template.bookmarkLabel || "全体");
+    setTargetLabels(splitTargetLabels(template.bookmarkLabel || "全体"));
     setComment(template.comment);
     setRows(template.rows.map((row) => ({ startTime: row.startTime, menuName: row.menuName, note: row.note })));
     setShowTemplates(false);
@@ -319,7 +351,35 @@ export default function MenuCreate() {
               </div>
               <div className="field">
                 <label>対象</label>
-                <input value={bookmarkLabel} onChange={(e) => setBookmarkLabel(e.target.value)} placeholder="例: 全体 / 投手 / 野手" />
+                <div className="target-chip-grid">
+                  {targetLabelOptions.map((label) => (
+                    <button
+                      className={`target-chip ${targetLabels.includes(label) ? "selected" : ""}`}
+                      key={label}
+                      type="button"
+                      onClick={() => toggleTargetLabel(label)}
+                    >
+                      {label}
+                    </button>
+                  ))}
+                </div>
+                <div className="target-custom-row">
+                  <input
+                    value={customTargetLabel}
+                    onChange={(e) => setCustomTargetLabel(e.target.value)}
+                    onKeyDown={(e) => {
+                      if (e.key === "Enter") {
+                        e.preventDefault();
+                        addCustomTargetLabel();
+                      }
+                    }}
+                    placeholder="自由ラベルを追加"
+                  />
+                  <button className="button subtle" type="button" onClick={addCustomTargetLabel}>
+                    追加
+                  </button>
+                </div>
+                <p className="section-note">選択中: {bookmarkLabel}</p>
               </div>
             </div>
 

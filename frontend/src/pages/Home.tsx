@@ -160,10 +160,10 @@ export default function Home() {
       onClick: () => navigate("/more"),
     },
     {
-      label: "カレンダー",
+      label: "予定管理",
       icon: "C",
-      text: "予定を月表示で確認",
-      onClick: () => navigate("/more"),
+      text: "過去の予定まで確認",
+      onClick: () => navigate("/menus"),
     },
   ];
 

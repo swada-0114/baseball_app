@@ -6,12 +6,14 @@ import RowSessionDetailPage from "./pages/RowSessionDetail";
 import MenuPrint from "./pages/MenuPrint";
 import More from "./pages/More";
 import MenuCreate from "./pages/MenuCreate";
+import MenuList from "./pages/MenuList";
 
 export default function App() {
   return (
     <BrowserRouter>
       <Routes>
         <Route path="/" element={<Home />} />
+        <Route path="/menus" element={<MenuList />} />
         <Route path="/menus/new" element={<MenuCreate />} />
         <Route path="/menus/:menuId/edit" element={<MenuCreate />} />
         <Route path="/menus/:menuId" element={<MenuDetailPage />} />
