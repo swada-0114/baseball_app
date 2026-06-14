@@ -810,6 +810,68 @@ button {
   font-size: 13px;
 }
 
+.today-related-card {
+  width: 100%;
+  border: 1px solid #dfe5ec;
+  border-radius: 8px;
+  padding: 10px;
+  background: rgba(255, 255, 255, 0.94);
+  box-shadow: 0 14px 35px rgba(31, 45, 61, 0.08);
+}
+
+.today-related-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 8px;
+  color: #667085;
+  font-size: 12px;
+  font-weight: 800;
+}
+
+.today-related-head small {
+  color: #98a2b3;
+  font-size: 11px;
+}
+
+.today-related-list {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.today-related-list button {
+  min-width: 0;
+  border: 1px solid #dfe5ec;
+  border-radius: 8px;
+  padding: 8px;
+  background: #f8fafc;
+  color: #172033;
+  text-align: left;
+  cursor: pointer;
+}
+
+.today-related-list span,
+.today-related-list small {
+  display: block;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.today-related-list span {
+  font-size: 12px;
+  font-weight: 800;
+}
+
+.today-related-list small {
+  margin-top: 3px;
+  color: #667085;
+  font-size: 11px;
+}
+
 .medium-action-grid,
 .feature-page-grid {
   display: grid;
@@ -1107,6 +1169,7 @@ button {
 .compact-home .settings-button,
 .compact-home .home-tabs,
 .compact-home .today-hero-card,
+.compact-home .today-related-card,
 .compact-home .medium-action-card,
 .compact-home .feature-square-card,
 .compact-home .pricing-promo,
@@ -1168,6 +1231,20 @@ button {
   color: var(--field-green);
   background: #e7f1e9;
   border-color: #bfd8c7;
+}
+
+.compact-home .today-related-head {
+  color: #617061;
+}
+
+.compact-home .today-related-list button {
+  color: var(--ink-green);
+  border-color: var(--line-warm);
+  background: #f8f4e8;
+}
+
+.compact-home .today-related-list small {
+  color: var(--muted-warm);
 }
 
 .compact-home .scorebook-basic-card {
@@ -1484,6 +1561,10 @@ button {
     grid-template-rows: 1.35fr 1fr 2.2fr;
   }
 
+  .today-page-inner.has-related {
+    grid-template-rows: 1.2fr 0.82fr auto 2fr;
+  }
+
   .tools-page-inner {
     grid-template-rows: 1fr auto;
     padding-bottom: 8px;
@@ -1513,6 +1594,30 @@ button {
 
   .large-action-card h2 {
     font-size: 20px;
+  }
+
+  .today-related-card {
+    padding: 8px;
+  }
+
+  .today-related-head {
+    margin-bottom: 6px;
+  }
+
+  .today-related-list {
+    gap: 6px;
+  }
+
+  .today-related-list button {
+    padding: 7px;
+  }
+
+  .today-related-list span {
+    font-size: 11px;
+  }
+
+  .today-related-list small {
+    font-size: 10px;
   }
 
   .medium-action-grid,
