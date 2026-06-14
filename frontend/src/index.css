@@ -759,7 +759,7 @@ button {
 .today-hero-card {
   min-height: 156px;
   display: grid;
-  grid-template-columns: 94px minmax(0, 1fr);
+  grid-template-columns: 94px minmax(0, 1fr) 34px;
   gap: 16px;
   align-items: center;
   padding: 18px;
@@ -781,17 +781,16 @@ button {
 }
 
 .today-hero-action {
-  width: fit-content;
-  display: inline-grid;
+  width: 34px;
+  height: 34px;
+  display: grid;
   place-items: center;
-  min-height: 30px;
-  margin-top: 12px;
-  padding: 0 12px;
-  border-radius: 8px;
-  color: #ffffff;
-  background: #123b2a;
-  font-size: 12px;
+  border-radius: 999px;
+  color: #123b2a;
+  background: #f1f5f9;
+  font-size: 28px;
   font-weight: 900;
+  line-height: 1;
 }
 
 .large-action-card {
@@ -1248,8 +1247,9 @@ button {
 }
 
 .compact-home .today-hero-action {
-  color: #fffdf7;
-  background: var(--field-green);
+  color: var(--field-green);
+  background: #f8f4e8;
+  border: 1px solid var(--line-warm);
 }
 
 .compact-home .today-related-head {
@@ -1596,7 +1596,7 @@ button {
   .today-hero-card {
     height: 100%;
     min-height: 0;
-    grid-template-columns: 74px minmax(0, 1fr);
+    grid-template-columns: 74px minmax(0, 1fr) 28px;
     gap: 12px;
     padding: 12px;
   }
@@ -1606,10 +1606,9 @@ button {
   }
 
   .today-hero-action {
-    min-height: 26px;
-    margin-top: 8px;
-    padding: 0 10px;
-    font-size: 11px;
+    width: 28px;
+    height: 28px;
+    font-size: 23px;
   }
 
   .large-action-card {

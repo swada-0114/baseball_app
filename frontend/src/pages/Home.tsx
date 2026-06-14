@@ -309,8 +309,8 @@ export default function Home() {
                       <span className="tag">{todayMenu?.bookmarkLabel ?? "対象未設定"}</span>
                       <span className={`status-pill ${homeMenu.state === "today" ? "done" : ""}`}>{statusLabel}</span>
                     </div>
-                    <span className="today-hero-action">{todayMenu ? "練習表を開く" : "予定を作成"}</span>
                   </div>
+                  <span className="today-hero-action" aria-hidden="true">›</span>
                 </button>
 
                 {relatedTodayMenus.length > 0 && (
