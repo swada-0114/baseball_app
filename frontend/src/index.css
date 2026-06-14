@@ -1216,6 +1216,144 @@ button {
   background: var(--clay);
 }
 
+.plan-page-shell {
+  color: var(--ink-green);
+  background:
+    linear-gradient(180deg, rgba(255, 253, 247, 0.92), rgba(244, 239, 223, 0.98)),
+    var(--field-cream);
+}
+
+.plan-topbar .button.subtle {
+  color: var(--field-green);
+  border-color: var(--line-warm);
+  background: var(--card-white);
+}
+
+.plan-save-button {
+  min-width: 112px;
+}
+
+.plan-command-panel {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 16px;
+  align-items: center;
+  margin-bottom: 14px;
+  padding: 16px;
+  border: 1px solid var(--line-warm);
+  border-radius: 8px;
+  background:
+    linear-gradient(135deg, rgba(255, 253, 247, 0.98), rgba(231, 241, 233, 0.92)),
+    var(--card-white);
+  box-shadow: 0 14px 32px rgba(42, 55, 42, 0.08);
+}
+
+.plan-command-panel h2 {
+  margin: 0 0 5px;
+  font-size: 22px;
+  line-height: 1.15;
+}
+
+.plan-command-panel p {
+  margin: 0;
+  color: var(--muted-warm);
+  font-size: 13px;
+  line-height: 1.55;
+}
+
+.plan-command-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  justify-content: flex-end;
+}
+
+.plan-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 300px;
+  gap: 16px;
+  align-items: start;
+}
+
+.plan-builder-card,
+.plan-summary,
+.plan-page-shell .template-panel {
+  border-color: var(--line-warm);
+  background: rgba(255, 253, 247, 0.95);
+}
+
+.plan-form-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.plan-page-shell .field input,
+.plan-page-shell .field textarea {
+  border-color: var(--line-warm);
+  background: #fffdf7;
+}
+
+.plan-page-shell .field textarea {
+  min-height: 96px;
+}
+
+.plan-builder-row {
+  grid-template-columns: 112px minmax(150px, 1fr) minmax(160px, 1fr) auto;
+}
+
+.plan-alert {
+  margin-bottom: 12px;
+}
+
+.plan-alert.error {
+  color: #8d2b24;
+  border-color: #e7b6ad;
+  background: #fff4f1;
+}
+
+.plan-alert.success {
+  color: var(--field-green);
+  border-color: #bfd8c7;
+  background: #e7f1e9;
+}
+
+.plan-summary {
+  position: sticky;
+  top: 16px;
+  display: grid;
+  gap: 14px;
+}
+
+.plan-summary h2 {
+  margin: 0;
+  font-size: 22px;
+}
+
+.summary-list {
+  display: grid;
+  gap: 10px;
+}
+
+.summary-list div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 0;
+  border-bottom: 1px solid #ede5d2;
+}
+
+.summary-list span {
+  color: var(--muted-warm);
+  font-size: 13px;
+  font-weight: 800;
+}
+
+.summary-list strong {
+  text-align: right;
+}
+
 @media (max-width: 780px) {
   .app-shell {
     padding: 14px;
@@ -1530,5 +1668,54 @@ button {
 
   .page-dots {
     margin-top: 8px;
+  }
+
+  .plan-page-shell {
+    height: auto;
+    min-height: 100dvh;
+    overflow: visible;
+  }
+
+  .plan-topbar {
+    align-items: stretch;
+    gap: 12px;
+  }
+
+  .plan-save-button {
+    width: 100%;
+  }
+
+  .plan-command-panel,
+  .plan-layout,
+  .plan-form-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .plan-command-panel {
+    padding: 14px;
+  }
+
+  .plan-command-actions {
+    justify-content: stretch;
+  }
+
+  .plan-command-actions .button {
+    flex: 1;
+  }
+
+  .plan-builder-card {
+    padding: 14px;
+  }
+
+  .plan-builder-row {
+    grid-template-columns: 1fr;
+    padding: 10px;
+    border: 1px solid var(--line-warm);
+    border-radius: 8px;
+    background: #fffdf7;
+  }
+
+  .plan-summary {
+    position: static;
   }
 }

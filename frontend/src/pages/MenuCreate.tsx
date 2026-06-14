@@ -25,10 +25,17 @@ type CreatedMenu = {
 };
 
 const blankRows: MenuRowInput[] = [
-  { startTime: "06:30", menuName: "動的アップ", note: "" },
-  { startTime: "06:45", menuName: "キャッチボール", note: "" },
-  { startTime: "07:05", menuName: "メイン練習", note: "" },
+  { startTime: "16:30", menuName: "集合・ウォームアップ", note: "体操、キャッチボール" },
+  { startTime: "16:50", menuName: "守備連携", note: "内外野の連係確認" },
+  { startTime: "17:30", menuName: "打撃メニュー", note: "班ごとにローテーション" },
 ];
+
+function getLocalDateString() {
+  const d = new Date();
+  const month = String(d.getMonth() + 1).padStart(2, "0");
+  const day = String(d.getDate()).padStart(2, "0");
+  return `${d.getFullYear()}-${month}-${day}`;
+}
 
 export default function MenuCreate() {
   const navigate = useNavigate();
@@ -36,7 +43,7 @@ export default function MenuCreate() {
   const isEdit = Boolean(menuId);
 
   const [title, setTitle] = useState("");
-  const [date, setDate] = useState(new Date().toISOString().slice(0, 10));
+  const [date, setDate] = useState(getLocalDateString());
   const [location, setLocation] = useState("");
   const [bookmarkLabel, setBookmarkLabel] = useState("全体");
   const [comment, setComment] = useState("");
@@ -194,37 +201,25 @@ export default function MenuCreate() {
   }
 
   return (
-    <main className="app-shell">
+    <main className="app-shell plan-page-shell">
       <div className="page">
-        <header className="topbar">
+        <header className="topbar plan-topbar">
           <div className="brand">
             <button className="button subtle" onClick={() => navigate(-1)}>
               戻る
             </button>
             <div>
-              <p className="eyebrow">CREATE PRACTICE PLAN</p>
-              <h1 className="title">{isEdit ? "予定編集" : "予定作成"}</h1>
+              <p className="eyebrow">PRACTICE PLAN</p>
+              <h1 className="title">{isEdit ? "予定を編集" : "予定を作成"}</h1>
             </div>
           </div>
-          <div className="hero-actions" style={{ marginTop: 0 }}>
-            {!isEdit && (
-              <>
-                <button className="button" onClick={() => setShowTemplates((v) => !v)}>
-                  テンプレートを使う
-                </button>
-                <button className="button subtle" onClick={() => setShowTemplateCreate((v) => !v)}>
-                  テンプレート作成
-                </button>
-              </>
-            )}
-            <button className="button primary" onClick={submitMenu} disabled={saving}>
-              {saving ? "保存中..." : isEdit ? "更新" : "投稿"}
-            </button>
-          </div>
+          <button className="button primary plan-save-button" onClick={submitMenu} disabled={saving}>
+            {saving ? "保存中..." : isEdit ? "更新する" : "投稿する"}
+          </button>
         </header>
 
-        {error && <div className="empty">エラー: {error}</div>}
-        {status && <div className="empty" style={{ color: "#0d5e43", borderColor: "#c8ebdc" }}>{status}</div>}
+        {error && <div className="empty plan-alert error">エラー: {error}</div>}
+        {status && <div className="empty plan-alert success">{status}</div>}
 
         {createdMenu && (
           <section className="modal-panel">
@@ -250,12 +245,32 @@ export default function MenuCreate() {
           </section>
         )}
 
+        <section className="plan-command-panel">
+          <div>
+            <p className="eyebrow">TEMPLATE FIRST</p>
+            <h2>よく使う練習をすぐ呼び出す</h2>
+            <p>同じ練習メニューを毎回入力せず、テンプレートから予定を作成できます。</p>
+          </div>
+          <div className="plan-command-actions">
+            {!isEdit && (
+              <>
+                <button className="button" onClick={() => setShowTemplates((v) => !v)}>
+                  テンプレートを使う
+                </button>
+                <button className="button subtle" onClick={() => setShowTemplateCreate((v) => !v)}>
+                  テンプレート作成
+                </button>
+              </>
+            )}
+          </div>
+        </section>
+
         {showTemplates && (
           <section className="panel template-panel">
             <div className="section-head" style={{ marginTop: 0 }}>
               <div>
                 <h2>テンプレートを呼び出す</h2>
-                <p className="section-note">チームで共有されている型をすぐに反映できます。</p>
+                <p className="section-note">保存済みの型を予定に反映できます。</p>
               </div>
             </div>
             {templates.length === 0 && <div className="empty">保存済みテンプレートがありません。</div>}
@@ -265,7 +280,9 @@ export default function MenuCreate() {
                   <div className="feature-icon">T</div>
                   <div>
                     <div className="feature-title">{template.name}</div>
-                    <p className="feature-text">{template.rows.length}メニュー / {template.bookmarkLabel}</p>
+                    <p className="feature-text">
+                      {template.rows.length}メニュー / {template.bookmarkLabel}
+                    </p>
                   </div>
                 </button>
               ))}
@@ -285,12 +302,12 @@ export default function MenuCreate() {
           </section>
         )}
 
-        <section className="detail-grid">
-          <div className="record-card menu-builder">
-            <div className="form-grid">
+        <section className="plan-layout">
+          <div className="record-card menu-builder plan-builder-card">
+            <div className="plan-form-grid">
               <div className="field">
                 <label>タイトル</label>
-                <input value={title} onChange={(e) => setTitle(e.target.value)} placeholder="例: 朝練: 守備連携と打撃基礎" />
+                <input value={title} onChange={(e) => setTitle(e.target.value)} placeholder="例: 夕練: 守備連携と打撃基礎" />
               </div>
               <div className="field">
                 <label>日付</label>
@@ -298,7 +315,7 @@ export default function MenuCreate() {
               </div>
               <div className="field">
                 <label>場所</label>
-                <input value={location} onChange={(e) => setLocation(e.target.value)} placeholder="例: 第一グラウンド" />
+                <input value={location} onChange={(e) => setLocation(e.target.value)} placeholder="例: 第1グラウンド" />
               </div>
               <div className="field">
                 <label>対象</label>
@@ -323,7 +340,7 @@ export default function MenuCreate() {
 
             <div className="builder-rows">
               {rows.map((row, index) => (
-                <div className="builder-row" key={`${row.id ?? "new"}_${index}`}>
+                <div className="builder-row plan-builder-row" key={`${row.id ?? "new"}_${index}`}>
                   <input type="time" value={row.startTime} onChange={(e) => updateRow(index, { startTime: e.target.value })} />
                   <input value={row.menuName} onChange={(e) => updateRow(index, { menuName: e.target.value })} placeholder="メニュー名" />
                   <input value={row.note} onChange={(e) => updateRow(index, { note: e.target.value })} placeholder="メモ" />
@@ -335,28 +352,27 @@ export default function MenuCreate() {
             </div>
           </div>
 
-          <aside className="panel">
-            <p className="eyebrow">TEMPLATE FIRST</p>
-            <h2 className="title" style={{ fontSize: 24 }}>
-              作るほど速くなる予定作成
-            </h2>
-            <p className="subtitle">
-              よく使う練習メニューをテンプレート化しておくと、次回以降はボタンひとつで呼び出せます。
-            </p>
-            <div className="metrics">
-              <div className="metric-card">
-                <div className="metric-value">{validRows.length}</div>
-                <div className="metric-label">入力済み行</div>
+          <aside className="panel plan-summary">
+            <p className="eyebrow">PLAN SUMMARY</p>
+            <h2>投稿前チェック</h2>
+            <div className="summary-list">
+              <div>
+                <span>入力済みメニュー</span>
+                <strong>{validRows.length}件</strong>
               </div>
-              <div className="metric-card">
-                <div className="metric-value">{templates.length}</div>
-                <div className="metric-label">テンプレート</div>
+              <div>
+                <span>テンプレート</span>
+                <strong>{templates.length}件</strong>
               </div>
-              <div className="metric-card">
-                <div className="metric-value">共有</div>
-                <div className="metric-label">チーム利用</div>
+              <div>
+                <span>対象</span>
+                <strong>{bookmarkLabel || "未設定"}</strong>
               </div>
             </div>
+            <button className="button primary" onClick={submitMenu} disabled={saving}>
+              {saving ? "保存中..." : isEdit ? "更新する" : "投稿する"}
+            </button>
+            <p className="section-note">投稿後、テンプレート化するかを選べます。</p>
           </aside>
         </section>
       </div>
