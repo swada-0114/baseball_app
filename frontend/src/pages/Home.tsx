@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { apiUrl } from "../api";
 
@@ -33,15 +33,20 @@ function getLocalDateString() {
   return `${d.getFullYear()}-${month}-${day}`;
 }
 
-function pickTodayMenu(menus: Menu[]) {
-  if (menus.length === 0) return null;
+type HomeMenuState = "today" | "upcoming" | "past" | "empty";
+
+function pickHomeMenu(menus: Menu[]): { menu: Menu | null; state: HomeMenuState } {
+  if (menus.length === 0) return { menu: null, state: "empty" };
   const today = getLocalDateString();
-  const sorted = [...menus].sort((a, b) => a.date.localeCompare(b.date));
-  return (
-    sorted.find((menu) => menu.date === today) ??
-    sorted.find((menu) => menu.date > today) ??
-    [...sorted].reverse()[0]
-  );
+  const sorted = [...menus].sort((a, b) => a.date.localeCompare(b.date) || a.id.localeCompare(b.id));
+  const todayMenus = sorted.filter((menu) => menu.date === today);
+  const todayMenu = todayMenus[todayMenus.length - 1];
+  if (todayMenu) return { menu: todayMenu, state: "today" };
+
+  const upcomingMenu = sorted.find((menu) => menu.date > today);
+  if (upcomingMenu) return { menu: upcomingMenu, state: "upcoming" };
+
+  return { menu: [...sorted].reverse()[0], state: "past" };
 }
 
 export default function Home() {
@@ -51,18 +56,56 @@ export default function Home() {
   const [activePage, setActivePage] = useState(0);
   const [touchStartX, setTouchStartX] = useState<number | null>(null);
 
-  useEffect(() => {
-    fetch(apiUrl("/menus"))
+  const loadMenus = useCallback(() => {
+    fetch(apiUrl("/menus"), { cache: "no-store" })
       .then(async (r) => {
         if (!r.ok) throw new Error(`HTTP ${r.status}`);
         return await r.json();
       })
-      .then((list) => setMenus(list))
+      .then((list) => {
+        setMenus(list);
+        setError(null);
+      })
       .catch((e) => setError(String(e)));
   }, []);
 
-  const todayMenu = useMemo(() => pickTodayMenu(menus), [menus]);
+  useEffect(() => {
+    loadMenus();
+    window.addEventListener("focus", loadMenus);
+    return () => window.removeEventListener("focus", loadMenus);
+  }, [loadMenus]);
+
+  const homeMenu = useMemo(() => pickHomeMenu(menus), [menus]);
+  const todayMenu = homeMenu.menu;
   const todayDate = todayMenu ? formatDate(todayMenu.date) : null;
+  const todayLabel =
+    homeMenu.state === "today"
+      ? "TODAY'S PRACTICE"
+      : homeMenu.state === "upcoming"
+        ? "NEXT PRACTICE"
+        : homeMenu.state === "past"
+          ? "LAST PRACTICE"
+          : "TODAY'S PRACTICE";
+  const boardTitle =
+    homeMenu.state === "today"
+      ? "今日のメニュー"
+      : homeMenu.state === "upcoming"
+        ? "次回のメニュー"
+        : homeMenu.state === "past"
+          ? "直近のメニュー"
+          : "今日のメニューを作成";
+  const boardText =
+    homeMenu.state === "empty"
+      ? "予定作成から練習表を登録"
+      : "練習表・実施状況・PDF共有";
+  const statusLabel =
+    homeMenu.state === "today"
+      ? "今日の予定"
+      : homeMenu.state === "upcoming"
+        ? "次回予定"
+        : homeMenu.state === "past"
+          ? "直近履歴"
+          : "未登録";
 
   const todayActions: HomeAction[] = [
     {
@@ -220,35 +263,33 @@ export default function Home() {
               <div className="home-page-inner today-page-inner">
                 <button
                   className="today-hero-card"
-                  onClick={() => todayMenu && navigate(`/menus/${todayMenu.id}`)}
-                  disabled={!todayMenu}
+                  onClick={() => (todayMenu ? navigate(`/menus/${todayMenu.id}`) : navigate("/menus/new"))}
                 >
                   <div className="today-date">
-                    <span>{todayDate?.month ?? "--"}</span>
-                    {todayDate?.day ?? "--"}
+                    <span>{todayDate?.month ?? formatDate(getLocalDateString()).month}</span>
+                    {todayDate?.day ?? formatDate(getLocalDateString()).day}
                   </div>
                   <div className="today-hero-main">
-                    <p className="eyebrow">TODAY'S PRACTICE</p>
+                    <p className="eyebrow">{todayLabel}</p>
                     <h2>{todayMenu?.title ?? "今日の練習は未登録です"}</h2>
                     <div className="menu-meta">
-                      <span className="tag">{todayMenu?.date ?? "日付未設定"}</span>
+                      <span className="tag">{todayMenu?.date ?? getLocalDateString()}</span>
                       <span className="tag">{todayMenu?.bookmarkLabel ?? "対象未設定"}</span>
-                      <span className="status-pill done">予定反映済み</span>
+                      <span className={`status-pill ${homeMenu.state === "today" ? "done" : ""}`}>{statusLabel}</span>
                     </div>
                   </div>
                 </button>
 
                 <button
                   className="large-action-card"
-                  onClick={() => todayMenu && navigate(`/menus/${todayMenu.id}`)}
-                  disabled={!todayMenu}
+                  onClick={() => (todayMenu ? navigate(`/menus/${todayMenu.id}`) : navigate("/menus/new"))}
                 >
                   <div>
                     <p className="eyebrow">MENU BOARD</p>
-                    <h2>今日のメニュー</h2>
-                    <span>練習表・実施状況・PDF共有</span>
+                    <h2>{boardTitle}</h2>
+                    <span>{boardText}</span>
                   </div>
-                  <strong>開く</strong>
+                  <strong>{todayMenu ? "開く" : "作成"}</strong>
                 </button>
 
                 <div className="medium-action-grid">
