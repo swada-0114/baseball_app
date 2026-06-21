@@ -6,6 +6,7 @@ type Menu = {
   id: string;
   title: string;
   date: string;
+  practiceType?: string;
   bookmarkLabel: string;
 };
 
@@ -306,6 +307,7 @@ export default function Home() {
                     <h2>{todayMenu?.title ?? "今日の練習は未登録です"}</h2>
                     <div className="menu-meta">
                       <span className="tag">{todayMenu?.date ?? getLocalDateString()}</span>
+                      <span className="tag">{todayMenu?.practiceType ?? "通常練習"}</span>
                       <span className="tag">{todayMenu?.bookmarkLabel ?? "対象未設定"}</span>
                       <span className={`status-pill ${homeMenu.state === "today" ? "done" : ""}`}>{statusLabel}</span>
                     </div>
@@ -323,7 +325,7 @@ export default function Home() {
                       {relatedTodayMenus.map((menu) => (
                         <button key={menu.id} onClick={() => navigate(`/menus/${menu.id}`)}>
                           <span>{menu.title}</span>
-                          <small>{menu.bookmarkLabel}</small>
+                          <small>{menu.practiceType ?? "通常練習"} / {menu.bookmarkLabel}</small>
                         </button>
                       ))}
                     </div>

@@ -5,6 +5,7 @@ type CreateTemplateBody = {
   name: string;
   title?: string;
   location?: string;
+  practiceType?: string;
   bookmarkLabel?: string;
   comment?: string;
   rows: Array<{
@@ -21,6 +22,7 @@ function toDto(template: any) {
     name: template.name,
     title: template.title,
     location: template.location,
+    practiceType: template.practiceType ?? '通常練習',
     bookmarkLabel: template.bookmarkLabel,
     comment: template.comment,
     rows: template.rows.map((row: any) => ({
@@ -67,6 +69,7 @@ export class TemplatesController {
         name: body.name,
         title: body.title ?? body.name,
         location: body.location ?? '',
+        practiceType: body.practiceType ?? '通常練習',
         bookmarkLabel: body.bookmarkLabel ?? '全体',
         comment: body.comment ?? '',
         rows: {

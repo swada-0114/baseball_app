@@ -6,6 +6,7 @@ type MenuListItem = {
   id: string;
   title: string;
   date: string;
+  practiceType?: string;
   bookmarkLabel: string;
 };
 
@@ -61,6 +62,7 @@ export default function MenuList() {
         <div className="schedule-main">
           <h3>{menu.title}</h3>
           <div className="menu-meta">
+            <span className="tag">{menu.practiceType ?? "通常練習"}</span>
             <span className="tag">{menu.bookmarkLabel}</span>
           </div>
         </div>

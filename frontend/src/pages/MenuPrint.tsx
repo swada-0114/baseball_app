@@ -16,6 +16,7 @@ type PracticeMenu = {
   title: string;
   date: string;
   location: string;
+  practiceType?: string;
   bookmarkLabel: string;
   comment: string;
   rows: PracticeRow[];
@@ -51,7 +52,7 @@ export default function MenuPrint() {
           <p className="printEyebrow">BASEBALL SUITE / PRACTICE PLAN</p>
           <h1 className="printTitle">{menu.title}</h1>
         </div>
-        <div className="printBadge">{menu.bookmarkLabel}</div>
+        <div className="printBadge">{menu.practiceType ?? "通常練習"} / {menu.bookmarkLabel}</div>
       </header>
 
       <section className="printMeta">
@@ -62,6 +63,10 @@ export default function MenuPrint() {
         <div>
           <b>場所</b>
           <span>{menu.location}</span>
+        </div>
+        <div>
+          <b>種別</b>
+          <span>{menu.practiceType ?? "通常練習"}</span>
         </div>
         <div>
           <b>共有</b>

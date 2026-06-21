@@ -17,6 +17,7 @@ type MenuDetail = {
   title: string;
   date: string;
   location?: string;
+  practiceType?: string;
   targetGroupIds: string[];
   bookmarkLabel: string;
   comment?: string;
@@ -60,7 +61,7 @@ export default function MenuDetailPage() {
 
     return [
       `【${menu.title}】${menu.date}`,
-      `場所: ${menu.location ?? "未設定"} / 対象: ${menu.bookmarkLabel}`,
+      `場所: ${menu.location ?? "未設定"} / 種別: ${menu.practiceType ?? "通常練習"} / 対象: ${menu.bookmarkLabel}`,
       menu.comment ? `連絡: ${menu.comment}` : "",
       "",
       ...rows,
@@ -139,6 +140,7 @@ export default function MenuDetailPage() {
                 <p className="subtitle">{data.comment || "練習の狙いと共有事項をここで確認できます。"}</p>
                 <div className="menu-meta" style={{ marginTop: 14 }}>
                   <span className="tag">日付: {data.date}</span>
+                  <span className="tag">種別: {data.practiceType ?? "通常練習"}</span>
                   <span className="tag">場所: {data.location ?? "未設定"}</span>
                   <span className="tag">対象: {data.bookmarkLabel}</span>
                 </div>

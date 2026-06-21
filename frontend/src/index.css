@@ -1109,6 +1109,16 @@ button {
   line-height: 1.45;
 }
 
+.plan-alert.warning {
+  color: #6a3f0b;
+  border-color: #ead0a3;
+  background: #fff8e8;
+}
+
+.type-chip-grid {
+  grid-template-columns: repeat(auto-fit, minmax(92px, 1fr));
+}
+
 .ad-banner {
   position: fixed;
   z-index: 15;

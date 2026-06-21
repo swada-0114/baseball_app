@@ -7,6 +7,7 @@ type MenuRowInput = {
   startTime: string;
   menuName: string;
   note: string;
+  sessionId?: string | null;
 };
 
 type Template = {
@@ -14,6 +15,7 @@ type Template = {
   name: string;
   title: string;
   location: string;
+  practiceType?: string;
   bookmarkLabel: string;
   comment: string;
   rows: Array<MenuRowInput & { id: string; order: number }>;
@@ -25,6 +27,7 @@ type CreatedMenu = {
 };
 
 const targetLabelOptions = ["全体", "投手", "野手", "A班", "B班", "1年生", "2年生", "3年生", "4年生", "自主練"];
+const practiceTypeOptions = ["通常練習", "朝練", "夜練", "自主練", "試合前", "ミーティング", "遠征"];
 
 const blankRows: MenuRowInput[] = [
   { startTime: "16:30", menuName: "集合・ウォームアップ", note: "体操、キャッチボール" },
@@ -58,6 +61,7 @@ export default function MenuCreate() {
   const [title, setTitle] = useState("");
   const [date, setDate] = useState(getLocalDateString());
   const [location, setLocation] = useState("");
+  const [practiceType, setPracticeType] = useState("通常練習");
   const [targetLabels, setTargetLabels] = useState<string[]>(["全体"]);
   const [customTargetLabel, setCustomTargetLabel] = useState("");
   const [comment, setComment] = useState("");
@@ -94,6 +98,7 @@ export default function MenuCreate() {
         setTitle(menu.title);
         setDate(menu.date);
         setLocation(menu.location ?? "");
+        setPracticeType(menu.practiceType ?? "通常練習");
         setTargetLabels(splitTargetLabels(menu.bookmarkLabel ?? "全体"));
         setComment(menu.comment ?? "");
         setRows(
@@ -102,6 +107,7 @@ export default function MenuCreate() {
             startTime: row.startTime,
             menuName: row.menuName,
             note: row.note ?? "",
+            sessionId: row.sessionId ?? null,
           })),
         );
       })
@@ -110,6 +116,7 @@ export default function MenuCreate() {
 
   const validRows = useMemo(() => rows.filter((row) => row.startTime && row.menuName), [rows]);
   const bookmarkLabel = useMemo(() => joinTargetLabels(targetLabels), [targetLabels]);
+  const hasRecordedRows = useMemo(() => rows.some((row) => row.sessionId), [rows]);
 
   function updateRow(index: number, patch: Partial<MenuRowInput>) {
     setRows((prev) => prev.map((row, i) => (i === index ? { ...row, ...patch } : row)));
@@ -143,6 +150,7 @@ export default function MenuCreate() {
   function applyTemplate(template: Template) {
     setTitle((prev) => prev || template.title);
     setLocation(template.location);
+    setPracticeType(template.practiceType || "通常練習");
     setTargetLabels(splitTargetLabels(template.bookmarkLabel || "全体"));
     setComment(template.comment);
     setRows(template.rows.map((row) => ({ startTime: row.startTime, menuName: row.menuName, note: row.note })));
@@ -163,6 +171,7 @@ export default function MenuCreate() {
         name,
         title: title || name,
         location,
+        practiceType,
         bookmarkLabel,
         comment,
         rows: validRows,
@@ -191,6 +200,11 @@ export default function MenuCreate() {
       return;
     }
 
+    if (isEdit && hasRecordedRows) {
+      const ok = window.confirm("記録済みの行があります。更新すると実施記録との紐づきが変わる可能性があります。続けますか？");
+      if (!ok) return;
+    }
+
     setSaving(true);
     setError(null);
     setStatus(null);
@@ -200,7 +214,7 @@ export default function MenuCreate() {
       const res = await fetch(endpoint, {
         method: isEdit ? "PUT" : "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ title, date, location, bookmarkLabel, comment, rows: validRows }),
+        body: JSON.stringify({ title, date, location, practiceType, bookmarkLabel, comment, rows: validRows }),
       });
       if (!res.ok) throw new Error(`menus ${isEdit ? "PUT" : "POST"} HTTP ${res.status}`);
       const saved = await res.json();
@@ -252,6 +266,11 @@ export default function MenuCreate() {
 
         {error && <div className="empty plan-alert error">エラー: {error}</div>}
         {status && <div className="empty plan-alert success">{status}</div>}
+        {isEdit && hasRecordedRows && (
+          <div className="empty plan-alert warning">
+            記録済みの行があります。大きく編集する場合は、実施記録との紐づきに注意してください。
+          </div>
+        )}
 
         {createdMenu && (
           <section className="modal-panel">
@@ -346,6 +365,21 @@ export default function MenuCreate() {
                 <input type="date" value={date} onChange={(e) => setDate(e.target.value)} />
               </div>
               <div className="field">
+                <label>種別</label>
+                <div className="target-chip-grid type-chip-grid">
+                  {practiceTypeOptions.map((type) => (
+                    <button
+                      className={`target-chip ${practiceType === type ? "selected" : ""}`}
+                      key={type}
+                      type="button"
+                      onClick={() => setPracticeType(type)}
+                    >
+                      {type}
+                    </button>
+                  ))}
+                </div>
+              </div>
+              <div className="field">
                 <label>場所</label>
                 <input value={location} onChange={(e) => setLocation(e.target.value)} placeholder="例: 第1グラウンド" />
               </div>
@@ -423,6 +457,10 @@ export default function MenuCreate() {
               <div>
                 <span>テンプレート</span>
                 <strong>{templates.length}件</strong>
+              </div>
+              <div>
+                <span>種別</span>
+                <strong>{practiceType}</strong>
               </div>
               <div>
                 <span>対象</span>

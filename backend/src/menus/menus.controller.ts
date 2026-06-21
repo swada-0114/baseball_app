@@ -25,6 +25,7 @@ type PracticeMenu = {
   title: string;
   date: string;
   location: string;
+  practiceType: string;
   targetGroupIds: string[];
   bookmarkLabel: string;
   comment: string;
@@ -35,6 +36,7 @@ type MenuListItem = {
   id: string;
   title: string;
   date: string;
+  practiceType: string;
   bookmarkLabel: string;
 };
 
@@ -42,6 +44,7 @@ type SaveMenuBody = {
   title: string;
   date: string;
   location?: string;
+  practiceType?: string;
   bookmarkLabel?: string;
   comment?: string;
   rows: Array<{
@@ -63,6 +66,7 @@ function menuToDto(menu: any): PracticeMenu {
     title: menu.title,
     date: menu.date,
     location: menu.location,
+    practiceType: menu.practiceType ?? '通常練習',
     bookmarkLabel: menu.bookmarkLabel,
     comment: menu.comment,
     targetGroupIds: [],
@@ -84,7 +88,7 @@ export class MenusController {
   @Get()
   async listMenus(): Promise<MenuListItem[]> {
     return await this.prisma.menu.findMany({
-      select: { id: true, title: true, date: true, bookmarkLabel: true },
+      select: { id: true, title: true, date: true, practiceType: true, bookmarkLabel: true },
       orderBy: [{ date: 'desc' }, { id: 'asc' }],
     });
   }
@@ -100,6 +104,7 @@ export class MenusController {
         title: body.title,
         date: body.date,
         location: body.location ?? '',
+        practiceType: body.practiceType ?? '通常練習',
         bookmarkLabel: body.bookmarkLabel ?? '全体',
         comment: body.comment ?? '',
         rows: {
@@ -157,6 +162,7 @@ export class MenusController {
         title: body.title,
         date: body.date,
         location: body.location ?? '',
+        practiceType: body.practiceType ?? '通常練習',
         bookmarkLabel: body.bookmarkLabel ?? '全体',
         comment: body.comment ?? '',
         rows: {

@@ -13,6 +13,7 @@ model Menu {
   title         String
   date          String
   location      String
+  practiceType  String @default("通常練習")
   bookmarkLabel String
   comment       String
 
@@ -47,6 +48,7 @@ model MenuTemplate {
   name          String
   title         String
   location      String
+  practiceType  String @default("通常練習")
   bookmarkLabel String
   comment       String
   createdAt     DateTime @default(now())
