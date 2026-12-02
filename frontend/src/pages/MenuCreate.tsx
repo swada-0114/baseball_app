@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
-import { useNavigate, useParams } from "react-router-dom";
+import { useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { apiUrl } from "../api";
+import { isDateKey } from '../calendarDates';
 
 type MenuRowInput = {
   id?: string;
@@ -8,6 +9,7 @@ type MenuRowInput = {
   menuName: string;
   note: string;
   sessionId?: string | null;
+  playerRecordCount?: number;
 };
 
 type Template = {
@@ -56,10 +58,11 @@ function joinTargetLabels(labels: string[]) {
 export default function MenuCreate() {
   const navigate = useNavigate();
   const { menuId } = useParams();
+  const [params] = useSearchParams();
   const isEdit = Boolean(menuId);
 
   const [title, setTitle] = useState("");
-  const [date, setDate] = useState(getLocalDateString());
+  const [date, setDate] = useState(() => { const day = params.get('date'); return isDateKey(day) ? day : getLocalDateString(); });
   const [location, setLocation] = useState("");
   const [practiceType, setPracticeType] = useState("通常練習");
   const [targetLabels, setTargetLabels] = useState<string[]>(["全体"]);
@@ -73,6 +76,9 @@ export default function MenuCreate() {
   const [createdMenu, setCreatedMenu] = useState<CreatedMenu | null>(null);
   const [templateChoiceName, setTemplateChoiceName] = useState("");
   const [saving, setSaving] = useState(false);
+  const [confirmedDeletedRowIds, setConfirmedDeletedRowIds] = useState<string[]>([]);
+  const [loadingMenu, setLoadingMenu] = useState(isEdit);
+  const [menuLoaded, setMenuLoaded] = useState(!isEdit);
   const [status, setStatus] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
 
@@ -88,6 +94,8 @@ export default function MenuCreate() {
 
   useEffect(() => {
     if (!menuId) return;
+    setLoadingMenu(true);
+    setMenuLoaded(false);
 
     fetch(apiUrl(`/menus/${menuId}?t=${Date.now()}`), { cache: "no-store" })
       .then(async (res) => {
@@ -95,6 +103,8 @@ export default function MenuCreate() {
         return await res.json();
       })
       .then((menu) => {
+        setMenuLoaded(true);
+        setConfirmedDeletedRowIds([]);
         setTitle(menu.title);
         setDate(menu.date);
         setLocation(menu.location ?? "");
@@ -108,15 +118,17 @@ export default function MenuCreate() {
             menuName: row.menuName,
             note: row.note ?? "",
             sessionId: row.sessionId ?? null,
+            playerRecordCount: row.playerRecordCount ?? 0,
           })),
         );
       })
-      .catch((e) => setError(String(e)));
+      .catch((e) => setError(String(e)))
+      .finally(() => setLoadingMenu(false));
   }, [menuId]);
 
   const validRows = useMemo(() => rows.filter((row) => row.startTime && row.menuName), [rows]);
   const bookmarkLabel = useMemo(() => joinTargetLabels(targetLabels), [targetLabels]);
-  const hasRecordedRows = useMemo(() => rows.some((row) => row.sessionId), [rows]);
+  const hasRecordedRows = useMemo(() => rows.some((row) => row.sessionId || row.playerRecordCount), [rows]);
 
   function updateRow(index: number, patch: Partial<MenuRowInput>) {
     setRows((prev) => prev.map((row, i) => (i === index ? { ...row, ...patch } : row)));
@@ -127,6 +139,12 @@ export default function MenuCreate() {
   }
 
   function removeRow(index: number) {
+    if (rows.length <= 1) return;
+    const row = rows[index];
+    if ((row.sessionId || row.playerRecordCount) && row.id) {
+      if (!window.confirm(`「${row.menuName}」を削除すると、紐づく実施記録も削除されます。更新時に削除してよろしいですか？`)) return;
+      setConfirmedDeletedRowIds(prev => [...prev, row.id!]);
+    }
     setRows((prev) => (prev.length <= 1 ? prev : prev.filter((_, i) => i !== index)));
   }
 
@@ -188,21 +206,18 @@ export default function MenuCreate() {
 
   function validate() {
     if (!title.trim()) return "タイトルを入力してください。";
-    if (!date) return "日付を入力してください。";
+    if (!isDateKey(date)) return "正しい日付を入力してください。";
     if (validRows.length === 0) return "メニュー行を1件以上入力してください。";
+    if (rows.some(row => !row.startTime || !row.menuName.trim())) return "各メニュー行の開始時刻とメニュー名を入力してください。不要な行は削除してください。";
     return null;
   }
 
   async function submitMenu() {
+    if (loadingMenu || !menuLoaded || saving || createdMenu) return;
     const validationError = validate();
     if (validationError) {
       setError(validationError);
       return;
-    }
-
-    if (isEdit && hasRecordedRows) {
-      const ok = window.confirm("記録済みの行があります。更新すると実施記録との紐づきが変わる可能性があります。続けますか？");
-      if (!ok) return;
     }
 
     setSaving(true);
@@ -214,9 +229,12 @@ export default function MenuCreate() {
       const res = await fetch(endpoint, {
         method: isEdit ? "PUT" : "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ title, date, location, practiceType, bookmarkLabel, comment, rows: validRows }),
+        body: JSON.stringify({ title, date, location, practiceType, bookmarkLabel, comment, rows: validRows, confirmedDeletedRowIds }),
       });
-      if (!res.ok) throw new Error(`menus ${isEdit ? "PUT" : "POST"} HTTP ${res.status}`);
+      if (!res.ok) {
+        const detail = await res.json().catch(() => null);
+        throw new Error(detail?.message ?? `保存に失敗しました (HTTP ${res.status})`);
+      }
       const saved = await res.json();
 
       if (isEdit) {
@@ -237,13 +255,23 @@ export default function MenuCreate() {
     if (!createdMenu) return;
     try {
       setSaving(true);
-      await createTemplate(templateChoiceName);
-      navigate(`/menus/${createdMenu.id}`);
+      const saved = await createTemplate(templateChoiceName);
+      if (saved) navigate(`/menus/${createdMenu.id}`);
     } catch (e) {
       setError(String(e));
     } finally {
       setSaving(false);
     }
+  }
+
+  async function saveStandaloneTemplate() {
+    if (saving) return;
+    const validationError = validate();
+    if (validationError) { setError(validationError); return; }
+    setSaving(true); setError(null);
+    try { await createTemplate(); }
+    catch (e) { setError(String(e)); }
+    finally { setSaving(false); }
   }
 
   return (
@@ -259,7 +287,7 @@ export default function MenuCreate() {
               <h1 className="title">{isEdit ? "予定を編集" : "予定を作成"}</h1>
             </div>
           </div>
-          <button className="button primary plan-save-button" onClick={submitMenu} disabled={saving}>
+          <button className="button primary plan-save-button" onClick={submitMenu} disabled={saving || !menuLoaded}>
             {saving ? "保存中..." : isEdit ? "更新する" : "投稿する"}
           </button>
         </header>
@@ -268,7 +296,7 @@ export default function MenuCreate() {
         {status && <div className="empty plan-alert success">{status}</div>}
         {isEdit && hasRecordedRows && (
           <div className="empty plan-alert warning">
-            記録済みの行があります。大きく編集する場合は、実施記録との紐づきに注意してください。
+            記録済みの行があります。時刻・名前・メモを変更しても実施記録は保持されます。行を削除すると、その行の実施記録も削除されます。
           </div>
         )}
 
@@ -347,7 +375,7 @@ export default function MenuCreate() {
               <label>テンプレート名</label>
               <input value={templateName} onChange={(e) => setTemplateName(e.target.value)} placeholder="例: 投手強化メニュー" />
             </div>
-            <button className="button dark" style={{ marginTop: 12 }} onClick={() => createTemplate()}>
+            <button className="button dark" style={{ marginTop: 12 }} disabled={saving} onClick={() => void saveStandaloneTemplate()}>
               現在の内容をテンプレート保存
             </button>
           </section>
@@ -386,7 +414,7 @@ export default function MenuCreate() {
               <div className="field">
                 <label>対象</label>
                 <div className="target-chip-grid">
-                  {targetLabelOptions.map((label) => (
+                  {[...new Set([...targetLabelOptions, ...targetLabels])].map((label) => (
                     <button
                       className={`target-chip ${targetLabels.includes(label) ? "selected" : ""}`}
                       key={label}
@@ -438,7 +466,7 @@ export default function MenuCreate() {
                   <input type="time" value={row.startTime} onChange={(e) => updateRow(index, { startTime: e.target.value })} />
                   <input value={row.menuName} onChange={(e) => updateRow(index, { menuName: e.target.value })} placeholder="メニュー名" />
                   <input value={row.note} onChange={(e) => updateRow(index, { note: e.target.value })} placeholder="メモ" />
-                  <button className="button subtle" onClick={() => removeRow(index)}>
+                  <button className="button subtle" disabled={rows.length <= 1} onClick={() => removeRow(index)}>
                     削除
                   </button>
                 </div>
@@ -467,7 +495,7 @@ export default function MenuCreate() {
                 <strong>{bookmarkLabel || "未設定"}</strong>
               </div>
             </div>
-            <button className="button primary" onClick={submitMenu} disabled={saving}>
+            <button className="button primary" onClick={submitMenu} disabled={saving || !menuLoaded}>
               {saving ? "保存中..." : isEdit ? "更新する" : "投稿する"}
             </button>
             <p className="section-note">投稿後、テンプレート化するかを選べます。</p>

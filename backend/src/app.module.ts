@@ -6,10 +6,12 @@ import { MenusController } from './menus/menus.controller';
 import { TemplatesController } from './templates/templates.controller';
 import { SessionsModule } from './sessions/sessions.module';
 import { PrismaService } from './prisma/prisma.service';
+import { PlayersController } from './players/players.controller';
+import { PracticeRecordsController } from './players/practice-records.controller';
 
 @Module({
   imports: [SessionsModule],
-  controllers: [AppController, MenusController, TemplatesController],
+  controllers: [AppController, MenusController, TemplatesController, PlayersController, PracticeRecordsController],
   providers: [
     AppService,
     PrismaService, // ← ★追加（これが無いとDIできない）

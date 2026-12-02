@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { apiUrl } from "../api";
+import ScheduleViews from '../components/ScheduleViews';
 
 type MenuListItem = {
   id: string;
@@ -89,6 +90,7 @@ export default function MenuList() {
           </button>
         </header>
 
+        <ScheduleViews />
         {error && <div className="empty plan-alert error">エラー: {error}</div>}
 
         <section className="schedule-summary">

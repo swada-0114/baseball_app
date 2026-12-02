@@ -1,0 +1,25 @@
+.personal-record-section { padding: 8px 0 28px; margin-bottom: 24px; border-bottom: 2px solid #ded5bd; }
+.personal-record-fields { padding: 0; margin: 0; border: 0; display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 16px; }
+.personal-record-fields label { display: grid; gap: 8px; min-width: 0; color: #405048; font-size: 14px; font-weight: 700; }
+.personal-record-fields input, .personal-record-fields select, .personal-record-fields textarea { width: 100%; min-width: 0; min-height: 44px; padding: 10px 12px; border: 1px solid #cbd5cc; border-radius: 6px; background: #fff; color: #163528; }
+.personal-record-memo { grid-column: 1 / -1; }
+.personal-record-fields textarea { min-height: 88px; resize: vertical; }
+.personal-record-entry { display: flex; align-items: flex-start; justify-content: space-between; gap: 18px; padding: 20px 0; border-bottom: 1px solid #ded5bd; overflow-wrap: anywhere; }
+.personal-record-entry > div { min-width: 0; }
+.personal-record-entry h2, .personal-record-entry h3 { margin: 0 0 8px; font-size: 20px; }
+.personal-record-entry p { margin: 6px 0; line-height: 1.6; }
+.personal-record-entry button { flex-shrink: 0; }
+.personal-record-entry small { color: #6f776f; }
+.personal-record-text { white-space: pre-wrap; }
+.personal-record-error { color: #a32d2d; }
+.personal-record-status { color: #176b4d; }
+.personal-record-history { max-width: 900px; }
+.team-record-details > summary { padding: 14px 0; cursor: pointer; font-weight: 700; font-size: 18px; }
+.team-record-details > .hero-actions { margin-bottom: 18px; }
+@media (max-width: 600px) {
+  .personal-record-fields { grid-template-columns: 1fr 1fr; }
+  .personal-record-fields > label:first-child { grid-column: 1 / -1; }
+  .personal-record-entry { flex-wrap: wrap; }
+  .personal-record-history .brand { flex-wrap: wrap; }
+  .personal-record-history .title { font-size: 24px; overflow-wrap: anywhere; }
+}

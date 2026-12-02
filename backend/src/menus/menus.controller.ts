@@ -1,5 +1,7 @@
 import {
   Body,
+  BadRequestException,
+  ConflictException,
   Controller,
   Delete,
   Get,
@@ -8,6 +10,7 @@ import {
   Post,
   Put,
 } from '@nestjs/common';
+import { randomUUID } from 'node:crypto';
 import { PrismaService } from '../prisma/prisma.service';
 
 type PracticeRow = {
@@ -17,6 +20,7 @@ type PracticeRow = {
   menuName: string;
   note: string;
   sessionId: string | null;
+  playerRecordCount: number;
 };
 
 type PracticeMenu = {
@@ -38,9 +42,12 @@ type MenuListItem = {
   date: string;
   practiceType: string;
   bookmarkLabel: string;
+  location: string;
+  startTime: string | null;
 };
 
 type SaveMenuBody = {
+  confirmedDeletedRowIds?: string[];
   title: string;
   date: string;
   location?: string;
@@ -55,8 +62,27 @@ type SaveMenuBody = {
   }>;
 };
 
-function cleanRows(body: SaveMenuBody) {
-  return (body.rows ?? []).filter((row) => row.startTime && row.menuName);
+function validateMenu(body: SaveMenuBody) {
+  if (!body || typeof body.title !== 'string' || !body.title.trim() || body.title.length > 200 ||
+      typeof body.date !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(body.date)) {
+    throw new BadRequestException('タイトルと正しい日付を入力してください。');
+  }
+  const day = new Date(`${body.date}T12:00:00Z`);
+  if (Number.isNaN(day.getTime()) || day.getUTCFullYear() < 1 || day.toISOString().slice(0, 10) !== body.date) {
+    throw new BadRequestException('存在する日付を指定してください。');
+  }
+  for (const value of [body.location, body.practiceType, body.bookmarkLabel, body.comment]) {
+    if (value !== undefined && typeof value !== 'string') throw new BadRequestException('予定の入力形式が不正です。');
+  }
+  if (!Array.isArray(body.rows) || !body.rows.length || body.rows.length > 200 || body.rows.some(row =>
+    !row || typeof row.startTime !== 'string' || !/^([01]\d|2[0-3]):[0-5]\d$/.test(row.startTime) ||
+    typeof row.menuName !== 'string' || !row.menuName.trim() ||
+    (row.id !== undefined && (typeof row.id !== 'string' || !row.id)) ||
+    (row.note !== undefined && typeof row.note !== 'string')
+  )) throw new BadRequestException('各行に正しい開始時刻とメニュー名を入力してください。');
+  if (body.confirmedDeletedRowIds !== undefined && (!Array.isArray(body.confirmedDeletedRowIds) || body.confirmedDeletedRowIds.some(id => typeof id !== 'string'))) {
+    throw new BadRequestException('削除対象の指定が不正です。');
+  }
 }
 
 function menuToDto(menu: any): PracticeMenu {
@@ -77,6 +103,7 @@ function menuToDto(menu: any): PracticeMenu {
       menuName: row.menuName,
       note: row.note,
       sessionId: row.session?.id ?? null,
+      playerRecordCount: row._count?.playerRecords ?? 0,
     })),
   };
 }
@@ -87,19 +114,21 @@ export class MenusController {
 
   @Get()
   async listMenus(): Promise<MenuListItem[]> {
-    return await this.prisma.menu.findMany({
-      select: { id: true, title: true, date: true, practiceType: true, bookmarkLabel: true },
+    const menus = await this.prisma.menu.findMany({
+      select: { id: true, title: true, date: true, practiceType: true, bookmarkLabel: true, location: true, rows: { select: { startTime: true }, orderBy: { startTime: 'asc' }, take: 1 } },
       orderBy: [{ date: 'desc' }, { id: 'asc' }],
     });
+    return menus.map(({ rows, ...menu }) => ({ ...menu, startTime: rows[0]?.startTime ?? null }));
   }
 
   @Post()
   async createMenu(@Body() body: SaveMenuBody): Promise<PracticeMenu> {
-    const rows = cleanRows(body);
+    validateMenu(body);
+    const rows = body.rows;
 
     const menu = await this.prisma.menu.create({
       data: {
-        id: `menu_${Date.now()}`,
+        id: `menu_${randomUUID()}`,
         teamId: 'team_001',
         title: body.title,
         date: body.date,
@@ -109,7 +138,7 @@ export class MenusController {
         comment: body.comment ?? '',
         rows: {
           create: rows.map((row, index) => ({
-            id: `row_${Date.now()}_${index}`,
+            id: `row_${randomUUID()}`,
             startTime: row.startTime,
             menuItemId: `custom_${index}`,
             menuName: row.menuName,
@@ -120,7 +149,7 @@ export class MenusController {
       include: {
         rows: {
           orderBy: { startTime: 'asc' },
-          include: { session: true },
+          include: { session: true, _count: { select: { playerRecords: true } } },
         },
       },
     });
@@ -135,7 +164,7 @@ export class MenusController {
       include: {
         rows: {
           orderBy: { startTime: 'asc' },
-          include: { session: true },
+          include: { session: true, _count: { select: { playerRecords: true } } },
         },
       },
     });
@@ -149,14 +178,34 @@ export class MenusController {
     @Param('menuId') menuId: string,
     @Body() body: SaveMenuBody,
   ): Promise<PracticeMenu> {
-    const existing = await this.prisma.menu.findUnique({ where: { id: menuId } });
-    if (!existing) throw new NotFoundException('Menu not found');
-
-    const rows = cleanRows(body);
-
-    await this.prisma.menuRow.deleteMany({ where: { menuId } });
-
-    const menu = await this.prisma.menu.update({
+    validateMenu(body);
+    const rows = body.rows;
+    const menu = await this.prisma.$transaction(async (tx) => {
+      const existing = await tx.menu.findUnique({
+        where: { id: menuId },
+        include: { rows: { include: { session: true, _count: { select: { playerRecords: true } } } } },
+      });
+      if (!existing) throw new NotFoundException('Menu not found');
+      const existingIds = new Set(existing.rows.map(row => row.id));
+      const incomingIds = rows.flatMap(row => row.id ? [row.id] : []);
+      if (new Set(incomingIds).size !== incomingIds.length || incomingIds.some(id => !existingIds.has(id))) {
+        throw new BadRequestException('予定に属さない行、または重複した行が含まれています。再読み込みしてください。');
+      }
+      const keptIds = new Set(incomingIds);
+      const removed = existing.rows.filter(row => !keptIds.has(row.id));
+      if (removed.some(row => (row.session || row._count.playerRecords > 0) && !body.confirmedDeletedRowIds?.includes(row.id))) {
+        throw new ConflictException('記録済みの行が削除対象です。再読み込みし、実施記録の削除を確認してください。');
+      }
+      await tx.menuRow.deleteMany({ where: { menuId, id: { in: removed.map(row => row.id) } } });
+      for (const [index, row] of rows.entries()) {
+        const data = { startTime: row.startTime, menuName: row.menuName, note: row.note ?? '' };
+        if (row.id) {
+          await tx.menuRow.update({ where: { id: row.id }, data });
+        } else {
+          await tx.menuRow.create({ data: { ...data, id: `row_${randomUUID()}`, menuId, menuItemId: `custom_${index}` } });
+        }
+      }
+      return tx.menu.update({
       where: { id: menuId },
       data: {
         title: body.title,
@@ -165,22 +214,14 @@ export class MenusController {
         practiceType: body.practiceType ?? '通常練習',
         bookmarkLabel: body.bookmarkLabel ?? '全体',
         comment: body.comment ?? '',
-        rows: {
-          create: rows.map((row, index) => ({
-            id: row.id && row.id.startsWith('row_') ? row.id : `row_${Date.now()}_${index}`,
-            startTime: row.startTime,
-            menuItemId: `custom_${index}`,
-            menuName: row.menuName,
-            note: row.note ?? '',
-          })),
-        },
       },
       include: {
         rows: {
           orderBy: { startTime: 'asc' },
-          include: { session: true },
+          include: { session: true, _count: { select: { playerRecords: true } } },
         },
       },
+      });
     });
 
     return menuToDto(menu);

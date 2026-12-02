@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { apiUrl } from "../api";
+import { activePlayerKey, playerTargetLabels, type Player } from "../players";
 
 type Menu = {
   id: string;
@@ -16,12 +17,6 @@ type HomeAction = {
   text: string;
   onClick: () => void;
   disabled?: boolean;
-};
-
-const currentPlayer = {
-  name: "野球太郎",
-  role: "選手",
-  labels: ["選手", "野手", "右投右打", "A班"],
 };
 
 function formatDate(date: string) {
@@ -49,13 +44,13 @@ function splitLabels(label: string) {
     .filter(Boolean);
 }
 
-function getMenuMatchScore(menu: Menu) {
+function getMenuMatchScore(menu: Menu, labels: string[]) {
   const targetLabels = splitLabels(menu.bookmarkLabel);
   if (targetLabels.includes("全体")) return 2;
-  return targetLabels.some((label) => currentPlayer.labels.includes(label)) ? 3 : 0;
+  return targetLabels.some((label) => labels.includes(label)) ? 3 : 0;
 }
 
-function pickHomeMenu(menus: Menu[]): {
+function pickHomeMenu(menus: Menu[], labels: string[]): {
   menu: Menu | null;
   state: HomeMenuState;
   todayMenus: Menu[];
@@ -68,8 +63,8 @@ function pickHomeMenu(menus: Menu[]): {
   const todayMenus = sorted.filter((menu) => menu.date === today);
 
   if (todayMenus.length > 0) {
-    const rankedTodayMenus = [...todayMenus].sort((a, b) => getMenuMatchScore(a) - getMenuMatchScore(b) || a.id.localeCompare(b.id));
-    const matchedTodayMenu = [...rankedTodayMenus].reverse().find((menu) => getMenuMatchScore(menu) > 0);
+    const rankedTodayMenus = [...todayMenus].sort((a, b) => getMenuMatchScore(a, labels) - getMenuMatchScore(b, labels) || a.id.localeCompare(b.id));
+    const matchedTodayMenu = [...rankedTodayMenus].reverse().find((menu) => getMenuMatchScore(menu, labels) > 0);
     const menu = matchedTodayMenu ?? rankedTodayMenus[rankedTodayMenus.length - 1];
     return {
       menu,
@@ -90,6 +85,8 @@ function pickHomeMenu(menus: Menu[]): {
 export default function Home() {
   const navigate = useNavigate();
   const [menus, setMenus] = useState<Menu[]>([]);
+  const [currentPlayer, setCurrentPlayer] = useState<Player | null>(null);
+  const [playerError, setPlayerError] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [activePage, setActivePage] = useState(0);
   const [touchStartX, setTouchStartX] = useState<number | null>(null);
@@ -113,15 +110,36 @@ export default function Home() {
     return () => window.removeEventListener("focus", loadMenus);
   }, [loadMenus]);
 
-  const homeMenu = useMemo(() => pickHomeMenu(menus), [menus]);
+  useEffect(() => {
+    let cancelled = false;
+    async function loadPlayer() {
+      const id = localStorage.getItem(activePlayerKey);
+      if (!id) { setCurrentPlayer(null); setPlayerError(''); return; }
+      try {
+        const res = await fetch(apiUrl('/players'), { cache: 'no-store' });
+        if (!res.ok) throw new Error('選手情報を取得できませんでした。');
+        const list: Player[] = await res.json();
+        if (!cancelled) { setCurrentPlayer(list.find(player => player.id === id) ?? null); setPlayerError(''); }
+      } catch {
+        if (!cancelled) { setCurrentPlayer(null); setPlayerError('選手情報を取得できませんでした。'); }
+      }
+    }
+    void loadPlayer();
+    window.addEventListener('focus', loadPlayer);
+    window.addEventListener('storage', loadPlayer);
+    return () => { cancelled = true; window.removeEventListener('focus', loadPlayer); window.removeEventListener('storage', loadPlayer); };
+  }, []);
+
+  const labels = useMemo(() => playerTargetLabels(currentPlayer), [currentPlayer]);
+  const homeMenu = useMemo(() => pickHomeMenu(menus, labels), [menus, labels]);
   const todayMenu = homeMenu.menu;
   const relatedTodayMenus = homeMenu.relatedTodayMenus.slice(0, 3);
   const relatedTodayCount = homeMenu.relatedTodayMenus.length;
-  const playerLabelText = currentPlayer.labels.slice(1).join(" / ");
+  const playerLabelText = [currentPlayer?.position, currentPlayer?.grade, ...(currentPlayer?.labels ?? [])].filter(Boolean).join(" / ");
   const todayDate = todayMenu ? formatDate(todayMenu.date) : null;
   const todayLabel =
     homeMenu.state === "today"
-      ? todayMenu && getMenuMatchScore(todayMenu) > 0
+      ? todayMenu && currentPlayer && getMenuMatchScore(todayMenu, labels) > 0
         ? "YOUR PRACTICE"
         : "TODAY'S PRACTICE"
       : homeMenu.state === "upcoming"
@@ -131,7 +149,7 @@ export default function Home() {
           : "TODAY'S PRACTICE";
   const statusLabel =
     homeMenu.state === "today"
-      ? todayMenu && getMenuMatchScore(todayMenu) > 0
+      ? todayMenu && currentPlayer && getMenuMatchScore(todayMenu, labels) > 0
         ? "対象メニュー"
         : "今日の予定"
       : homeMenu.state === "upcoming"
@@ -158,13 +176,13 @@ export default function Home() {
       label: "選手管理",
       icon: "M",
       text: "選手情報を一元管理",
-      onClick: () => navigate("/more"),
+      onClick: () => navigate("/players"),
     },
     {
       label: "予定管理",
       icon: "C",
       text: "過去の予定まで確認",
-      onClick: () => navigate("/menus"),
+      onClick: () => navigate("/calendar"),
     },
   ];
 
@@ -264,7 +282,7 @@ export default function Home() {
             <div>
               <p className="eyebrow">DUGOUT MANAGER</p>
               <h1 className="title">ＤＭ大学硬式野球部</h1>
-              <p className="home-user">{currentPlayer.name}さん / {currentPlayer.role} / {playerLabelText}</p>
+              <p className="home-user">{currentPlayer ? `${currentPlayer.name}さん / 選手${playerLabelText ? ` / ${playerLabelText}` : ''}` : '選手未選択'}</p>
             </div>
           </div>
           <button className="settings-button" onClick={() => navigate("/more")} aria-label="設定">
@@ -273,6 +291,7 @@ export default function Home() {
         </header>
 
         {error && <div className="empty">API取得エラー: {error}</div>}
+        {playerError && <div className="empty" role="alert">{playerError}</div>}
 
         <nav className="home-tabs" aria-label="ホーム画面の切り替え">
           {["Today", "Tools", "Pro"].map((label, index) => (

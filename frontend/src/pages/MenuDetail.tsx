@@ -9,6 +9,7 @@ type Row = {
   menuName: string;
   note?: string;
   sessionId?: string | null;
+  playerRecordCount?: number;
 };
 
 type MenuDetail = {
@@ -48,13 +49,13 @@ export default function MenuDetailPage() {
 
   const progress = useMemo(() => {
     const total = data?.rows.length ?? 0;
-    const done = data?.rows.filter((r) => r.sessionId).length ?? 0;
+    const done = data?.rows.filter((r) => r.sessionId || r.playerRecordCount).length ?? 0;
     return { total, done, rate: total ? Math.round((done / total) * 100) : 0 };
   }, [data]);
 
   function buildShareText(menu: MenuDetail) {
     const rows = menu.rows.map((r) => {
-      const done = r.sessionId ? " 記録済" : "";
+      const done = r.sessionId || r.playerRecordCount ? " 記録済" : "";
       const note = r.note ? ` / ${r.note}` : "";
       return `・${r.startTime} ${r.menuName}${note}${done}`;
     });
@@ -83,7 +84,7 @@ export default function MenuDetailPage() {
 
   async function deleteMenu() {
     if (!data) return;
-    if (!confirm(`「${data.title}」を削除しますか？`)) return;
+    if (!confirm(`「${data.title}」と、紐づく全体記録・選手別記録を削除しますか？`)) return;
 
     setDeleting(true);
     try {
@@ -165,8 +166,8 @@ export default function MenuDetailPage() {
                       <div className="row-title">{r.menuName}</div>
                       {r.note && <div className="row-note">{r.note}</div>}
                     </div>
-                    <span className={`status-pill ${r.sessionId ? "done" : ""}`}>
-                      {r.sessionId ? "記録済み" : "未記録"}
+                    <span className={`status-pill ${r.sessionId || r.playerRecordCount ? "done" : ""}`}>
+                      {r.playerRecordCount ? `${r.playerRecordCount}名記録済み` : r.sessionId ? "記録済み" : "未記録"}
                     </span>
                   </button>
                 ))}

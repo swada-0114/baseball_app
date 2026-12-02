@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import { useLocation, useNavigate, useParams } from "react-router-dom";
 import type { Session, TableColumn } from "../session/types";
 import { apiUrl } from "../api";
+import { PlayerRecordEditor } from './PlayerRecords';
 
 type RowLite = {
   id: string;
@@ -239,21 +240,24 @@ export default function RowSessionDetail() {
               <h1 className="title">実施記録</h1>
             </div>
           </div>
-          <div className="hero-actions" style={{ marginTop: 0 }}>
-            <button className="button" onClick={deleteSession} disabled={saving || !session}>
-              削除
-            </button>
-            <button className="button primary" onClick={saveSession} disabled={saving || !session}>
-              {saving ? "保存中..." : "保存"}
-            </button>
-          </div>
         </header>
 
         {loading && <div className="empty">読み込み中...</div>}
         {error && <div className="empty">エラー: {error}</div>}
         {status && <div className="empty" style={{ color: "#0d5e43", borderColor: "#c8ebdc" }}>{status}</div>}
 
+        {!loading && row && <>
+          <p className="subtitle">{menu?.date} / {row.startTime} {row.menuName}</p>
+          <PlayerRecordEditor key={row.id} rowId={row.id} initialPlayerId={new URLSearchParams(location.search).get('playerId')} />
+        </>}
+
         {!loading && row && session && (
+          <details className="team-record-details">
+            <summary>全体記録</summary>
+            <div className="hero-actions">
+              <button className="button" onClick={deleteSession} disabled={saving || !session}>全体記録を削除</button>
+              <button className="button primary" onClick={saveSession} disabled={saving || !session}>{saving ? '保存中...' : '全体記録を保存'}</button>
+            </div>
           <div className="detail-grid">
             <section className="record-card" style={{ padding: 18 }}>
               <p className="eyebrow">TARGET MENU</p>
@@ -369,6 +373,7 @@ export default function RowSessionDetail() {
               </button>
             </aside>
           </div>
+          </details>
         )}
       </div>
     </main>

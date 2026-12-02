@@ -9,6 +9,7 @@ type PracticeRow = {
   menuName: string;
   note: string;
   sessionId: string | null;
+  playerRecordCount?: number;
 };
 
 type PracticeMenu = {
@@ -91,7 +92,7 @@ export default function MenuPrint() {
               <td>{r.startTime}</td>
               <td>{r.menuName}</td>
               <td>{r.note || "-"}</td>
-              <td>{r.sessionId ? "済" : "未"}</td>
+              <td>{r.playerRecordCount ? `${r.playerRecordCount}名記録済` : r.sessionId ? "済" : "未"}</td>
             </tr>
           ))}
         </tbody>

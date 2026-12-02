@@ -7,6 +7,23 @@ generator client {
   provider = "prisma-client-js"
 }
 
+model Player {
+  practiceRecords PlayerPracticeRecord[]
+  id String @id
+  teamId String
+  name String
+  number Int?
+  grade String @default("")
+  position String @default("")
+  throws String @default("右")
+  bats String @default("右")
+  labels Json
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([teamId])
+}
+
 model Menu {
   id            String @id
   teamId        String
@@ -21,6 +38,7 @@ model Menu {
 }
 
 model MenuRow {
+  playerRecords PlayerPracticeRecord[]
   id         String @id
   menuId     String
   startTime  String
@@ -30,6 +48,22 @@ model MenuRow {
 
   menu       Menu        @relation(fields: [menuId], references: [id], onDelete: Cascade)
   session    RowSession?
+}
+
+model PlayerPracticeRecord {
+  id String @id
+  playerId String
+  rowId String
+  pitches Int?
+  swings Int?
+  memo String @default("")
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  player Player @relation(fields: [playerId], references: [id], onDelete: Restrict)
+  row MenuRow @relation(fields: [rowId], references: [id], onDelete: Cascade)
+
+  @@unique([rowId, playerId])
+  @@index([playerId])
 }
 
 model RowSession {
