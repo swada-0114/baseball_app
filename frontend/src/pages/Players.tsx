@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { apiUrl } from '../api';
 import { activePlayerKey, playerTargetLabels, type Player } from '../players';
 import './Players.css';
@@ -120,7 +120,7 @@ export default function Players() {
     {loading ? <div className="empty">読み込み中...</div> : filtered.length === 0 ? <div className="empty">{players.length ? '条件に一致する選手はいません。' : '選手はまだ登録されていません。'}</div> :
       <div className="players-list">{filtered.map(player => <article className="player-row" key={player.id}>
         <div className="player-number">{player.number === null ? '—' : player.number}</div>
-        <div className="player-info"><h3>{player.name}{activeId === player.id && <span className="tag">ホーム表示</span>}</h3><p>{[player.grade, player.position, `${player.throws}投${player.bats}打`].filter(Boolean).join(' / ')}</p><div className="players-tags">{player.labels.map(value => <span className="tag" key={value}>{value}</span>)}</div></div>
+        <div className="player-info"><h3><Link to={`/players/${player.id}`}>{player.name}</Link>{activeId === player.id && <span className="tag">ホーム表示</span>}</h3><p>{[player.grade, player.position, `${player.throws}投${player.bats}打`].filter(Boolean).join(' / ')}</p><div className="players-tags">{player.labels.map(value => <span className="tag" key={value}>{value}</span>)}</div></div>
         <div className="player-actions"><button className="button subtle" onClick={() => navigate(`/players/${player.id}/records`)} aria-label={`${player.name}の練習記録`}>記録</button><button className="button subtle" disabled={busy} aria-label={`${player.name}を編集`} onClick={() => open(player)}>編集</button><button className="button subtle" disabled={busy} aria-label={`${player.name}を削除`} onClick={() => void remove(player)}>削除</button></div>
       </article>)}</div>}
   </div></main>;

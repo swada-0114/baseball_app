@@ -1,0 +1,21 @@
+.player-detail-page { max-width: 1120px; }
+.player-profile { display: flex; align-items: center; gap: 28px; padding: 24px 0 32px; border-bottom: 1px solid #dce3de; }
+.profile-number { flex: 0 0 92px; text-align: center; font-size: 36px; font-weight: 800; color: #176b4d; }
+.profile-identity { min-width: 0; flex: 1; overflow-wrap: anywhere; }
+.profile-identity h2 { margin: 0 0 16px; font-size: 26px; }
+.profile-identity dl { display: flex; flex-wrap: wrap; gap: 16px 32px; margin: 0; }
+.profile-identity dt { font-size: 12px; color: #65736c; }
+.profile-identity dd { margin: 4px 0 0; font-size: 15px; font-weight: 700; }
+.profile-labels { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 16px; font-size: 13px; color: #65736c; }
+.player-recent-records { padding: 24px 0; border-top: 1px solid #dce3de; }
+.player-detail-page a.button, .player-recent-records .analysis-section-head a { display: inline-flex; align-items: center; justify-content: center; gap: 6px; text-decoration: none; }
+.player-detail-page .personal-record-entry > div { min-width: 0; overflow-wrap: anywhere; }
+.player-recent-records h3 { font-size: 17px; }
+@media (max-width: 600px) {
+  .player-profile { align-items: flex-start; gap: 16px; padding: 20px 0; }
+  .profile-number { flex-basis: 64px; font-size: 28px; }
+  .profile-identity h2 { font-size: 22px; }
+  .profile-identity dl { gap: 12px 20px; }
+  .player-recent-records .analysis-section-head { flex-wrap: wrap; }
+  .player-recent-records .personal-record-entry { flex-wrap: wrap; }
+}

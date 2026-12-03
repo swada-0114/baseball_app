@@ -122,7 +122,7 @@ export default function PlayerRecordHistory() {
     return () => { cancelled = true; };
   }, [playerId]);
   return <main className="app-shell plan-page-shell"><div className="page personal-record-history">
-    <header className="topbar"><div className="brand"><button className="button subtle" onClick={() => navigate('/players')}>選手一覧</button><div><p className="eyebrow">PLAYER RECORDS</p><h1 className="title">{player?.name ?? '選手'}の練習記録</h1></div></div></header>
+    <header className="topbar"><div className="brand"><button className="button subtle" onClick={() => navigate(`/players/${playerId}`)}>選手詳細</button><div><p className="eyebrow">PLAYER RECORDS</p><h1 className="title">{player?.name ?? '選手'}の練習記録</h1></div></div></header>
     {loading && <div className="empty">読み込み中...</div>}{error && <p role="alert">{error}</p>}
     {!loading && !error && (records.length === 0 ? <div className="empty">実施記録はまだありません。</div> : records.map(record => <article className="personal-record-entry" key={record.id}>
       <div><p>{record.row.menu.date} / {record.row.startTime}</p><h2>{record.row.menuName}</h2><p>{record.row.menu.title}</p><p>投球数：{record.pitches ?? '未入力'} / スイング数：{record.swings ?? '未入力'}</p>{record.memo && <p className="personal-record-text">{record.memo}</p>}</div>

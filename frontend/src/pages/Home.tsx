@@ -202,8 +202,8 @@ export default function Home() {
     {
       label: "練習量分析",
       icon: "A",
-      text: "週次推移・ランキング",
-      onClick: () => navigate("/more"),
+      text: "週・月ごとの練習量",
+      onClick: () => navigate("/analytics"),
     },
     {
       label: "専門記録",
@@ -221,7 +221,7 @@ export default function Home() {
       label: "ランキング",
       icon: "R",
       text: "練習量のチーム内比較",
-      onClick: () => navigate("/more"),
+      onClick: () => navigate("/analytics?sort=pitches"),
     },
     {
       label: "出欠管理",

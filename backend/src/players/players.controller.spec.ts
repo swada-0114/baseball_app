@@ -18,17 +18,20 @@ describe('Players (SQLite)', () => {
   it('persists multiple labels, updates the player and removes the player', async () => {
     const created = await controller.create(player);
     expect(created.number).toBe(0);
+    expect(await controller.detail(created.id)).toEqual(created);
     expect((await controller.list())[0].labels).toEqual(['A班', 'B班']);
     const updated = await controller.update(created.id, { ...player, name: 'Edited player', number: null, labels: ['投手班'] });
     expect(updated.id).toBe(created.id);
     expect(updated.number).toBeNull();
     expect((await controller.list())[0].labels).toEqual(['投手班']);
     await controller.remove(created.id);
+    await expect(controller.detail(created.id)).rejects.toBeInstanceOf(NotFoundException);
     expect(await controller.list()).toEqual([]);
   });
 
   it('does not list, edit or delete a player belonging to another team', async () => {
     const foreign = await db.player.create({ data: { ...player, id: 'foreign', teamId: 'team_other' } });
+    await expect(controller.detail(foreign.id)).rejects.toBeInstanceOf(NotFoundException);
     expect(await controller.list()).toEqual([]);
     await expect(controller.update(foreign.id, player)).rejects.toBeInstanceOf(NotFoundException);
     await expect(controller.remove(foreign.id)).rejects.toBeInstanceOf(NotFoundException);

@@ -38,6 +38,13 @@ export class PlayersController {
   @Get()
   list() { return this.prisma.player.findMany({ where: { teamId }, orderBy: [{ name: 'asc' }, { id: 'asc' }] }); }
 
+  @Get(':id')
+  async detail(@Param('id') id: string) {
+    const player = await this.prisma.player.findFirst({ where: { id, teamId } });
+    if (!player) throw new NotFoundException('選手が見つかりません。');
+    return player;
+  }
+
   @Post()
   create(@Body() body: unknown) {
     return this.prisma.player.create({ data: { ...validatePlayer(body), id: `player_${randomUUID()}`, teamId } });
